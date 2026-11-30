@@ -19,6 +19,12 @@ TurnOrder class >> withPlayers: aCollection [
 
 ]
 
+{ #category : 'accessing' }
+TurnOrder >> currentPlayer [
+
+	^ players at: (currentIndex \\ players size) + 1
+]
+
 { #category : 'initialization' }
 TurnOrder >> initializeWithPlayers: aCollection [
 
