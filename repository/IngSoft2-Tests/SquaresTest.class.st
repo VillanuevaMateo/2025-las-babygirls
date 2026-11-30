@@ -332,6 +332,33 @@ SquaresTest >> testDistributionCreatesMoonWalksAndHyperJumpsWithParameters [
 ]
 
 { #category : 'tests - special squares - hyperJump' }
+SquaresTest >> testHyperJumpCanUseLightYears [
+
+	| game board player turnOrder die hyperJump |
+
+	die := MockedDie withSides: 2.
+
+	hyperJump := HyperJumpSquare withDistances: { Distance lightYears: 12 }.
+
+	board := Board 
+		withSquares: { Square new. hyperJump. Square new. Square new. Square new. Square new }.
+
+	player := Player named: 'P1'.
+
+	turnOrder := TurnOrder withPlayers: { player }.
+
+	game := Game 
+		withBoard: board 
+		turnOrder: turnOrder 
+		dice: die 
+		requiredLaps: 5.
+
+	board place: player at: 2.
+	game resolveLandingOf: player. "12 años luz = 4 parsecs → 2 casilleros"
+	self assert: (board indexOfPlayer: player) equals: 4.
+]
+
+{ #category : 'tests - special squares - hyperJump' }
 SquaresTest >> testHyperJumpConsumesValuesInOrder [
 
 	| game board player turnOrder die hyperJump |
@@ -400,6 +427,41 @@ SquaresTest >> testHyperJumpGivesParsecsFromHighestToLowest [
 	board place: player at: 2.
 	game resolveLandingOf: player. "se resetea, usa 6 → 3 casilleros"
 	self assert: (board indexOfPlayer: player) equals: 5.
+]
+
+{ #category : 'tests - special squares - hyperJump' }
+SquaresTest >> testHyperJumpMixesParsecsAndLightYearsFromHighestToLowest [
+
+	| game board player turnOrder die hyperJump |
+
+	die := MockedDie withSides: 2.
+
+	hyperJump := HyperJumpSquare withDistances: { Distance parsecs: 2. Distance lightYears: 18. Distance parsecs: 4 }.
+
+	board := Board 
+		withSquares: { Square new. hyperJump. Square new. Square new. Square new. Square new }.
+
+	player := Player named: 'P1'.
+
+	turnOrder := TurnOrder withPlayers: { player }.
+
+	game := Game 
+		withBoard: board 
+		turnOrder: turnOrder 
+		dice: die 
+		requiredLaps: 5.
+
+	board place: player at: 2.
+	game resolveLandingOf: player. "18 años luz = 6 parsecs → 3 casilleros"
+	self assert: (board indexOfPlayer: player) equals: 5.
+
+	board place: player at: 2.
+	game resolveLandingOf: player. "4 parsecs → 2 casilleros"
+	self assert: (board indexOfPlayer: player) equals: 4.
+
+	board place: player at: 2.
+	game resolveLandingOf: player. "2 parsecs → 1 casillero"
+	self assert: (board indexOfPlayer: player) equals: 3.
 ]
 
 { #category : 'tests - special squares - hyperJump' }

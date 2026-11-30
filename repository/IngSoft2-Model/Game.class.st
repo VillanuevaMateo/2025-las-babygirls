@@ -126,7 +126,7 @@ Game >> movePlayerByDieRoll: aPlayer [
 
 	| steps |
 
-	steps := dice roll.
+	steps := self rollFor: aPlayer.
 
 	self movePlayer: aPlayer by: steps.
 ]
@@ -136,7 +136,7 @@ Game >> performMoveFor: aPlayer [
 
 	| steps landingSquare |
 
-	steps := dice roll.
+	steps := self rollFor: aPlayer.
 
 	board movePlayer: aPlayer by: steps.
 
@@ -216,11 +216,17 @@ Game >> player: aPlayer isAheadOf: anotherPlayer [
 { #category : 'cards' }
 Game >> player: aPlayer playsCard: aCard [
 
+	self player: aPlayer playsCard: aCard on: aPlayer.
+]
+
+{ #category : 'cards' }
+Game >> player: aPlayer playsCard: aCard on: aTarget [
+
 	(aCard canBePlayedBy: aPlayer in: self)
 		ifFalse: [ self error: 'Card cannot be played now' ].
 
 	aPlayer playCard: aCard.
-	aCard applyTo: self playedBy: aPlayer.
+	aCard applyTo: self playedBy: aPlayer on: aTarget.
 ]
 
 { #category : 'accessing' }
@@ -259,7 +265,7 @@ Game >> resolveCombatFor: aPlayer [
 	playersHere size <= 1 ifTrue: [ ^ self ].
 
 	rolls := playersHere collect: [ :each |
-		each -> dice roll
+		each -> (self rollFor: each)
 	].
 
 	minRoll := (rolls collect: [ :assoc | assoc value ]) min.
@@ -276,6 +282,14 @@ Game >> resolveCombatFor: aPlayer [
 { #category : 'moving players' }
 Game >> resolveLandingOf: aPlayer [
 	aPlayer currentSquare applyEffectTo: aPlayer in: self
+]
+
+{ #category : 'rolling' }
+Game >> rollFor: aPlayer [
+
+	^ dice roll + (activeCards
+		inject: 0
+		into: [ :total :aCard | total + (aCard rollBonusFor: aPlayer) ])
 ]
 
 { #category : 'moving players' }

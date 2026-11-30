@@ -27,7 +27,13 @@ Board class >> withAmountOfSquares: amount using: aDistribution [
 { #category : 'instance creation' }
 Board class >> withSquares: squares [
 
-	^ self new initializeWithSquares: squares
+	^ self withSquares: squares length: (Distance parsecs: squares size * 2)
+]
+
+{ #category : 'instance creation' }
+Board class >> withSquares: squares length: aDistance [
+
+	^ self new initializeWithSquares: squares length: aDistance
 ]
 
 { #category : 'accessing' }
@@ -52,11 +58,10 @@ Board >> initializeWithAmountOfSquares: numberOfSquares [
 ]
 
 { #category : 'initialization' }
-Board >> initializeWithSquares: initialSquares [
+Board >> initializeWithSquares: initialSquares length: aDistance [
 
 	squares := initialSquares.
-	totalParsecs := squares size * 2.
-	
+	totalParsecs := aDistance asParsecs.
 ]
 
 { #category : 'behavior' }

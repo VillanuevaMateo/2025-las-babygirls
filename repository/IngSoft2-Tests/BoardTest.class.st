@@ -30,6 +30,31 @@ BoardTest >> testBoardKnowsItsSize [
 ]
 
 { #category : 'tests - parsecs' }
+BoardTest >> testBoardLengthCanBeExpressedInLightYears [
+
+	| aBoard |
+
+	aBoard := Board
+		withSquares: { Square new. Square new. Square new. Square new. Square new }
+		length: (Distance lightYears: 60).
+
+	"60 años luz = 20 parsecs → 4 parsecs por casillero"
+	self assert: (aBoard stepsForParsecs: 8) equals: 2.
+]
+
+{ #category : 'tests - parsecs' }
+BoardTest >> testBoardLengthCanBeExpressedInParsecs [
+
+	| aBoard |
+
+	aBoard := Board
+		withSquares: { Square new. Square new. Square new. Square new. Square new }
+		length: (Distance parsecs: 15).
+
+	self assert: (aBoard stepsForParsecs: 9) equals: 3.
+]
+
+{ #category : 'tests - parsecs' }
 BoardTest >> testBoardWithAmountOfSquaresKnowsTheStepsForParsecs [
 
 	| aBoard |
@@ -77,6 +102,13 @@ BoardTest >> testMovePlayerUsingDie [
 	aBoard movePlayer: aPlayer by: (aDie roll).
 	
 	self assert: aPlayer currentSquare equals: (aBoard squareAt: 4).
+]
+
+{ #category : 'tests - parsecs' }
+BoardTest >> testOneParsecIsThreeLightYears [
+
+	self assert: (Distance lightYears: 3) asParsecs equals: 1.
+	self assert: (Distance parsecs: 2) asParsecs equals: 2.
 ]
 
 { #category : 'tests - player position' }

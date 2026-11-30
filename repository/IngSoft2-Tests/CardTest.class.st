@@ -17,6 +17,40 @@ CardTest >> should: anErrorBlock raise: anErrorClass withMessageText: errorMessa
 				errorMessage ]
 ]
 
+{ #category : 'tests - acceleration' }
+CardTest >> testAccelerationCardIncreasesTheRollOfAllPlayers [
+
+	| game board player1 player2 turnOrder die card |
+
+	die := MockedDie withSides: 2.
+	board := Board withAmountOfSquares: 10.
+
+	player1 := Player named: 'Player1'.
+	player2 := Player named: 'Player2'.
+	card := AccelerationCard new.
+
+	turnOrder := TurnOrder withPlayers: { player1. player2 }.
+
+	game := Game
+		withBoard: board
+		turnOrder: turnOrder
+		dice: die
+		deck: (MockedDeck withSequence: { card. InstantCard new. InstantCard new. InstantCard new })
+		requiredLaps: 5.
+
+	board place: player1 at: 1.
+	board place: player2 at: 2.
+
+	game player: player1 playsCard: card.
+
+	game playTurn.
+	game playTurn.
+
+	self assert: (board indexOfPlayer: player1) equals: 4.
+	self assert: (board indexOfPlayer: player2) equals: 5.
+	self assert: (game activeCards includes: card).
+]
+
 { #category : 'tests - deck' }
 CardTest >> testDeckDrawsCardsUniformlyAmongItsCardTypes [
 
@@ -295,4 +329,85 @@ CardTest >> testPlayerCannotPlayPermanentCardWhenGameFinished [
 		raise: Error
 		withMessageText: 'Card cannot be played now'.
 	self assert: (player cards includes: card).
+]
+
+{ #category : 'tests - speed' }
+CardTest >> testSpeedCardAlsoIncreasesTheRollInABattle [
+
+	| game board player1 player2 turnOrder die card |
+
+	die := MockedSequencedDie withSequence: #(2 2 2). "sin la carta empatarian"
+	board := Board withAmountOfSquares: 10.
+
+	player1 := Player named: 'Player1'.
+	player2 := Player named: 'Player2'.
+	card := SpeedCard new.
+
+	turnOrder := TurnOrder withPlayers: { player1. player2 }.
+
+	game := Game
+		withBoard: board
+		turnOrder: turnOrder
+		dice: die
+		deck: (MockedDeck withSequence: { card. InstantCard new. InstantCard new. InstantCard new })
+		requiredLaps: 5.
+
+	board place: player1 at: 1.
+	board place: player2 at: 4.
+
+	game player: player1 playsCard: card on: player1.
+
+	game playTurn. "player1 avanza 3 y batalla con player2"
+
+	self assert: (board indexOfPlayer: player1) equals: 4.
+	self assert: player1 shields equals: 3.
+	self assert: (board indexOfPlayer: player2) equals: 1.
+	self assert: player2 shields equals: 2.
+]
+
+{ #category : 'tests - speed' }
+CardTest >> testSpeedCardIncreasesTheRollOfTheChosenPlayer [
+
+	| game board player1 player2 turnOrder die card |
+
+	die := MockedDie withSides: 2.
+	board := Board withAmountOfSquares: 10.
+
+	player1 := Player named: 'Player1'.
+	player2 := Player named: 'Player2'.
+	card := SpeedCard new.
+
+	turnOrder := TurnOrder withPlayers: { player1. player2 }.
+
+	game := Game
+		withBoard: board
+		turnOrder: turnOrder
+		dice: die
+		deck: (MockedDeck withSequence: { card. InstantCard new. InstantCard new. InstantCard new })
+		requiredLaps: 5.
+
+	board place: player1 at: 1.
+	board place: player2 at: 1.
+
+	game player: player1 playsCard: card on: player2.
+
+	game playTurn.
+	game playTurn.
+
+	self assert: (board indexOfPlayer: player1) equals: 3.
+	self assert: (board indexOfPlayer: player2) equals: 4.
+	self assert: (game activeCards includes: card).
+]
+
+{ #category : 'tests - deck' }
+CardTest >> testStandardDeckHasSpeedAndAccelerationCards [
+
+	| aDeck cards |
+
+	aDeck := Deck standard.
+
+	cards := (1 to: 200) collect: [ :each | aDeck draw ].
+
+	self assert: (cards anySatisfy: [ :each | each isKindOf: SpeedCard ]).
+	self assert: (cards anySatisfy: [ :each | each isKindOf: AccelerationCard ]).
 ]

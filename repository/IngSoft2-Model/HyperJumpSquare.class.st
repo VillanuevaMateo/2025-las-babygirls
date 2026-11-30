@@ -16,6 +16,12 @@ Class {
 }
 
 { #category : 'initialization' }
+HyperJumpSquare class >> withDistances: aCollection [
+
+	^ self withParsecValues: (aCollection collect: [ :each | each asParsecs ])
+]
+
+{ #category : 'initialization' }
 HyperJumpSquare class >> withParsecValues: aCollection [
 
 	aCollection isEmpty ifTrue: [

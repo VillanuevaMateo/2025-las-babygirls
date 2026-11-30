@@ -16,8 +16,8 @@ Class {
 Deck class >> standard [
 
 	^ self withCardTypes: {
-		InstantCard.
-		PermanentCard
+		SpeedCard.
+		AccelerationCard
 	}
 ]
 
