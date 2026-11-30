@@ -10,6 +10,8 @@ Class {
 		'dice',
 		'deck',
 		'activeCards',
+		'lastPlayedCard',
+		'lastLandedSquare',
 		'winner',
 		'requiredLaps'
 	],
@@ -71,6 +73,14 @@ Game >> currentPlayer [
 ]
 
 { #category : 'cards' }
+Game >> deactivate: aCard [
+
+	(activeCards includes: aCard) ifFalse: [
+		Error signal: 'The card is not active' ].
+	activeCards remove: aCard.
+]
+
+{ #category : 'cards' }
 Game >> dealInitialCards [
 
 	self players do: [ :each |
@@ -114,6 +124,12 @@ Game >> lapsOf: aPlayer [
 
 	self assertIsInGame: aPlayer.
 	^ aPlayer laps
+]
+
+{ #category : 'cards' }
+Game >> lastPlayedCard [
+
+	^ lastPlayedCard
 ]
 
 { #category : 'moving players' }
@@ -227,6 +243,7 @@ Game >> player: aPlayer playsCard: aCard on: aTarget [
 
 	aPlayer playCard: aCard.
 	aCard applyTo: self playedBy: aPlayer on: aTarget.
+	lastPlayedCard := aCard playedCard.
 ]
 
 { #category : 'accessing' }
@@ -255,6 +272,13 @@ Game >> ranking [
 		self player: aPlayer isAheadOf: anotherPlayer ]) asArray
 ]
 
+{ #category : 'cards' }
+Game >> repeatLastEffectOn: aPlayer [
+
+	lastLandedSquare ifNil: [ ^ self ].
+	lastLandedSquare applyEffectTo: aPlayer in: self.
+]
+
 { #category : 'combats' }
 Game >> resolveCombatFor: aPlayer [
 
@@ -281,7 +305,8 @@ Game >> resolveCombatFor: aPlayer [
 
 { #category : 'moving players' }
 Game >> resolveLandingOf: aPlayer [
-	aPlayer currentSquare applyEffectTo: aPlayer in: self
+	lastLandedSquare := aPlayer currentSquare.
+	lastLandedSquare applyEffectTo: aPlayer in: self
 ]
 
 { #category : 'rolling' }

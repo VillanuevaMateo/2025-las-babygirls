@@ -26,6 +26,12 @@ Card >> canBePlayedBy: aPlayer in: aGame [
 	self subclassResponsibility.
 ]
 
+{ #category : 'accessing' }
+Card >> playedCard [
+
+	^ self
+]
+
 { #category : 'behavior' }
 Card >> rollBonusFor: aPlayer [
 

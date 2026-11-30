@@ -17,7 +17,10 @@ Deck class >> standard [
 
 	^ self withCardTypes: {
 		SpeedCard.
-		AccelerationCard
+		AccelerationCard.
+		CancellationCard.
+		RedoCard.
+		RepeatCard
 	}
 ]
 
