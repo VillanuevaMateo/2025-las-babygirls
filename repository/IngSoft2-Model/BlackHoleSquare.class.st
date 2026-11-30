@@ -15,6 +15,11 @@ BlackHoleSquare >> applyEffectTo: aPlayer in: aBoard [
 	aBoard movePlayer: aPlayer by: -4
 ]
 
+{ #category : 'behavior' }
+BlackHoleSquare >> applyReversedEffectTo: aPlayer in: aGame [
+	aGame movePlayer: aPlayer by: 4
+]
+
 { #category : 'testing' }
 BlackHoleSquare >> hasEffect [
 	^ true

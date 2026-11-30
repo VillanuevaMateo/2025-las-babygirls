@@ -38,6 +38,18 @@ Card >> playedCard [
 	^ self
 ]
 
+{ #category : 'accessing' }
+Card >> protectorsOf: aPlayer [
+
+	^ #()
+]
+
+{ #category : 'testing' }
+Card >> reverses: aSquare [
+
+	^ false
+]
+
 { #category : 'behavior' }
 Card >> rollBonusFor: aPlayer [
 

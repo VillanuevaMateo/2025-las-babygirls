@@ -118,6 +118,48 @@ CardTest >> testCancellationRemovesTheChosenPermanentCard [
 	self deny: (player2 cards includes: cancellation).
 ]
 
+{ #category : 'tests - reversal' }
+CardTest >> testCancellingAReversalRestoresTheSquareEffect [
+
+	| game board player1 player2 turnOrder die reversal cancellation |
+
+	die := MockedDie withSides: 2.
+
+	board := Board withSquares: {
+		Square new.
+		Square new.
+		Square new.
+		Square new.
+		BlackHoleSquare new.
+		Square new.
+		Square new.
+		Square new.
+		Square new.
+		Square new }.
+
+	player1 := Player named: 'Player1'.
+	player2 := Player named: 'Player2'.
+	reversal := ReversalCard new.
+	cancellation := CancellationCard new.
+
+	turnOrder := TurnOrder withPlayers: { player1. player2 }.
+
+	game := Game
+		withBoard: board
+		turnOrder: turnOrder
+		dice: die
+		deck: (MockedDeck withSequence: { reversal. InstantCard new. cancellation. InstantCard new })
+		requiredLaps: 5.
+
+	game player: player1 playsCard: reversal on: (board squareAt: 5).
+	game player: player2 playsCard: cancellation on: reversal.
+
+	board place: player1 at: 5.
+	game resolveLandingOf: player1.
+
+	self assert: (board indexOfPlayer: player1) equals: 1.
+]
+
 { #category : 'tests - deck' }
 CardTest >> testDeckDrawsCardsUniformlyAmongItsCardTypes [
 
@@ -511,6 +553,81 @@ CardTest >> testPlayerCannotPlayPermanentCardWhenGameFinished [
 	self assert: (player cards includes: card).
 ]
 
+{ #category : 'tests - protector' }
+CardTest >> testProtectorLosesTheShieldWhenTheProtectedShipLosesABattle [
+
+	| game board playerA playerB playerC turnOrder die protector  |
+
+	die := MockedSequencedDie withSequence: #(3 5 2).
+	board := Board withAmountOfSquares: 10.
+
+	playerA := Player named: 'Player A'.
+	playerB := Player named: 'Player B'.
+	playerC := Player named: 'Player C'.
+	protector := ProtectorCard new.
+
+	turnOrder := TurnOrder withPlayers: { playerA. playerB. playerC }.
+
+	game := Game
+		withBoard: board
+		turnOrder: turnOrder
+		dice: die
+		deck: (MockedDeck withSequence: { protector. InstantCard new })
+		requiredLaps: 5.
+
+	board place: playerA at: 1.
+	board place: playerB at: 8.
+	board place: playerC at: 4.
+
+
+	game player: playerA playsCard: protector on: playerB.
+
+	game playTurn. "A cae con C: 2 contra 5, A pierde"
+
+	self assert: (board indexOfPlayer: playerA) equals: 1.
+	self assert: playerA shields equals: 3.
+	self assert: playerB shields equals: 2.
+	self assert: (board indexOfPlayer: playerB) equals: 8.
+]
+
+{ #category : 'tests - protector' }
+CardTest >> testProtectorWithoutShieldsGoesToTheStartAndLosesTwoTurns [
+
+	| game board playerA playerB playerC turnOrder die protector  |
+
+	die := MockedSequencedDie withSequence: #(3 5 2).
+	board := Board withAmountOfSquares: 10.
+
+	playerA := Player named: 'Player A'.
+	playerB := Player named: 'Player B'.
+	playerC := Player named: 'Player C'.
+	protector := ProtectorCard new.
+
+	turnOrder := TurnOrder withPlayers: { playerA. playerB. playerC }.
+
+	game := Game
+		withBoard: board
+		turnOrder: turnOrder
+		dice: die
+		deck: (MockedDeck withSequence: { protector. InstantCard new })
+		requiredLaps: 5.
+
+	board place: playerA at: 1.
+	board place: playerB at: 8.
+	board place: playerC at: 4.
+	playerB loseShield.
+	playerB loseShield.
+
+	game player: playerA playsCard: protector on: playerB.
+
+	game playTurn. "A pierde y B se queda sin escudos"
+
+	self assert: playerB shields equals: 0.
+	self assert: playerB skippedTurns equals: 2.
+	self assert: (board indexOfPlayer: playerB) equals: 1.
+	self assert: playerA shields equals: 3.
+]
+
 { #category : 'tests - redo' }
 CardTest >> testRedoCannotBePlayedIfNoCardWasPlayed [
 
@@ -788,6 +905,388 @@ CardTest >> testRepeatHasNoEffectIfTheLastSquareHadNoEffect [
 	self deny: (player2 cards includes: repeat).
 ]
 
+{ #category : 'tests - reversal' }
+CardTest >> testReversalDoesNotChangeAtomicBomb [
+
+	| game board player1 player2 turnOrder die reversal  |
+
+	die := MockedDie withSides: 2.
+
+	board := Board withSquares: {
+		Square new.
+		Square new.
+		Square new.
+		Square new.
+		AtomicBombSquare new.
+		Square new.
+		Square new.
+		Square new.
+		Square new.
+		Square new }.
+
+	player1 := Player named: 'Player1'.
+	player2 := Player named: 'Player2'.
+	reversal := ReversalCard new.
+
+	turnOrder := TurnOrder withPlayers: { player1. player2 }.
+
+	game := Game
+		withBoard: board
+		turnOrder: turnOrder
+		dice: die
+		deck: (MockedDeck withSequence: { reversal. InstantCard new })
+		requiredLaps: 5.
+
+	game player: player1 playsCard: reversal on: (board squareAt: 5).
+
+	board place: player2 at: 7.
+	board place: player1 at: 5.
+	game resolveLandingOf: player1.
+
+	self assert: (board indexOfPlayer: player1) equals: 1.
+	self assert: (board indexOfPlayer: player2) equals: 1.
+	self assert: player1 shields equals: 2.
+	self assert: player2 shields equals: 2.
+]
+
+{ #category : 'tests - reversal' }
+CardTest >> testReversalMakesBlackHoleMoveForward [
+
+	| game board player1 player2 turnOrder die reversal  |
+
+	die := MockedDie withSides: 2.
+
+	board := Board withSquares: {
+		Square new.
+		Square new.
+		Square new.
+		Square new.
+		BlackHoleSquare new.
+		Square new.
+		Square new.
+		Square new.
+		Square new.
+		Square new }.
+
+	player1 := Player named: 'Player1'.
+	player2 := Player named: 'Player2'.
+	reversal := ReversalCard new.
+
+	turnOrder := TurnOrder withPlayers: { player1. player2 }.
+
+	game := Game
+		withBoard: board
+		turnOrder: turnOrder
+		dice: die
+		deck: (MockedDeck withSequence: { reversal. InstantCard new })
+		requiredLaps: 5.
+
+	game player: player1 playsCard: reversal on: (board squareAt: 5).
+
+	board place: player1 at: 5.
+	game resolveLandingOf: player1.
+
+	self assert: (board indexOfPlayer: player1) equals: 9.
+	self assert: (game activeCards includes: reversal).
+]
+
+{ #category : 'tests - reversal' }
+CardTest >> testReversalMakesCardSquareDiscardACard [
+
+	| game board player1 player2 turnOrder die reversal  |
+
+	die := MockedDie withSides: 2.
+
+	board := Board withSquares: {
+		Square new.
+		Square new.
+		Square new.
+		Square new.
+		CardSquare new.
+		Square new.
+		Square new.
+		Square new.
+		Square new.
+		Square new }.
+
+	player1 := Player named: 'Player1'.
+	player2 := Player named: 'Player2'.
+	reversal := ReversalCard new.
+
+	turnOrder := TurnOrder withPlayers: { player1. player2 }.
+
+	game := Game
+		withBoard: board
+		turnOrder: turnOrder
+		dice: die
+		deck: (MockedDeck withSequence: { reversal. InstantCard new })
+		requiredLaps: 5.
+
+	game player: player1 playsCard: reversal on: (board squareAt: 5).
+
+	board place: player1 at: 5.
+	game resolveLandingOf: player1.
+
+	self assert: player1 cards isEmpty.
+]
+
+{ #category : 'tests - reversal' }
+CardTest >> testReversalMakesHyperJumpMoveBackward [
+
+	| game board player1 player2 turnOrder die reversal  |
+
+	die := MockedDie withSides: 2.
+
+	board := Board withSquares: {
+		Square new.
+		Square new.
+		Square new.
+		Square new.
+		Square new.
+		(HyperJumpSquare withParsecValues: #(4)).
+		Square new.
+		Square new.
+		Square new.
+		Square new }.
+
+	player1 := Player named: 'Player1'.
+	player2 := Player named: 'Player2'.
+	reversal := ReversalCard new.
+
+	turnOrder := TurnOrder withPlayers: { player1. player2 }.
+
+	game := Game
+		withBoard: board
+		turnOrder: turnOrder
+		dice: die
+		deck: (MockedDeck withSequence: { reversal. InstantCard new })
+		requiredLaps: 5.
+
+	game player: player1 playsCard: reversal on: (board squareAt: 6).
+
+	board place: player1 at: 6.
+	game resolveLandingOf: player1. "4 parsecs = 2 casilleros para atras"
+
+	self assert: (board indexOfPlayer: player1) equals: 4.
+]
+
+{ #category : 'tests - reversal' }
+CardTest >> testReversalMakesHyperSpaceJumpMoveBackwardAndGainAShield [
+
+	| game board player1 player2 turnOrder die reversal  |
+
+	die := MockedDie withSides: 2.
+
+	board := Board withSquares: {
+		Square new.
+		Square new.
+		Square new.
+		Square new.
+		Square new.
+		HyperSpaceJumpSquare new.
+		Square new.
+		Square new.
+		Square new.
+		Square new }.
+
+	player1 := Player named: 'Player1'.
+	player2 := Player named: 'Player2'.
+	reversal := ReversalCard new.
+
+	turnOrder := TurnOrder withPlayers: { player1. player2 }.
+
+	game := Game
+		withBoard: board
+		turnOrder: turnOrder
+		dice: die
+		deck: (MockedDeck withSequence: { reversal. InstantCard new })
+		requiredLaps: 5.
+
+	game player: player1 playsCard: reversal on: (board squareAt: 6).
+
+	player1 loseShield.
+	board place: player1 at: 6.
+	game resolveLandingOf: player1.
+
+	self assert: (board indexOfPlayer: player1) equals: 2.
+	self assert: player1 shields equals: 3.
+]
+
+{ #category : 'tests - reversal' }
+CardTest >> testReversalMakesMoonWalkMoveTheOthersForward [
+
+	| game board player1 player2 turnOrder die reversal  |
+
+	die := MockedDie withSides: 2.
+
+	board := Board withSquares: {
+		Square new.
+		Square new.
+		Square new.
+		Square new.
+		(MoonWalkSquare withSteps: 2).
+		Square new.
+		Square new.
+		Square new.
+		Square new.
+		Square new }.
+
+	player1 := Player named: 'Player1'.
+	player2 := Player named: 'Player2'.
+	reversal := ReversalCard new.
+
+	turnOrder := TurnOrder withPlayers: { player1. player2 }.
+
+	game := Game
+		withBoard: board
+		turnOrder: turnOrder
+		dice: die
+		deck: (MockedDeck withSequence: { reversal. InstantCard new })
+		requiredLaps: 5.
+
+	game player: player1 playsCard: reversal on: (board squareAt: 5).
+
+	board place: player2 at: 2.
+	board place: player1 at: 5.
+	game resolveLandingOf: player1.
+
+	self assert: (board indexOfPlayer: player2) equals: 4.
+	self assert: (board indexOfPlayer: player1) equals: 5.
+]
+
+{ #category : 'tests - reversal' }
+CardTest >> testReversedWormHoleSendsFromTheLowerEndToTheUpperEndOfThePreviousLap [
+
+	| game board player1 player2 turnOrder die reversal wormHoleY wormHoleZ |
+
+	die := MockedDie withSides: 2.
+	wormHoleY := WormHoleSquare new.
+	wormHoleZ := WormHoleSquare new.
+	wormHoleY pairWith: wormHoleZ.
+
+	board := Board withSquares: {
+		Square new.
+		Square new.
+		wormHoleY.
+		Square new.
+		Square new.
+		Square new.
+		Square new.
+		wormHoleZ.
+		Square new.
+		Square new }.
+
+	player1 := Player named: 'Player1'.
+	player2 := Player named: 'Player2'.
+	reversal := ReversalCard new.
+
+	turnOrder := TurnOrder withPlayers: { player1. player2 }.
+
+	game := Game
+		withBoard: board
+		turnOrder: turnOrder
+		dice: die
+		deck: (MockedDeck withSequence: { reversal. InstantCard new })
+		requiredLaps: 5.
+
+	game player: player1 playsCard: reversal on: wormHoleY.
+
+	player1 completeLap.
+	board place: player1 at: 3.
+	game resolveLandingOf: player1.
+
+	self assert: (board indexOfPlayer: player1) equals: 8.
+	self assert: player1 laps equals: 0.
+]
+
+{ #category : 'tests - reversal' }
+CardTest >> testReversedWormHoleSendsFromTheUpperEndToTheLowerEndOfTheNextLap [
+
+	| game board player1 player2 turnOrder die reversal wormHoleY wormHoleZ |
+
+	die := MockedDie withSides: 2.
+	wormHoleY := WormHoleSquare new.
+	wormHoleZ := WormHoleSquare new.
+	wormHoleY pairWith: wormHoleZ.
+
+	board := Board withSquares: {
+		Square new.
+		Square new.
+		wormHoleY.
+		Square new.
+		Square new.
+		Square new.
+		Square new.
+		wormHoleZ.
+		Square new.
+		Square new }.
+
+	player1 := Player named: 'Player1'.
+	player2 := Player named: 'Player2'.
+	reversal := ReversalCard new.
+
+	turnOrder := TurnOrder withPlayers: { player1. player2 }.
+
+	game := Game
+		withBoard: board
+		turnOrder: turnOrder
+		dice: die
+		deck: (MockedDeck withSequence: { reversal. InstantCard new })
+		requiredLaps: 5.
+
+	game player: player1 playsCard: reversal on: wormHoleY. "revierte todo el agujero"
+
+	board place: player1 at: 8.
+	game resolveLandingOf: player1.
+
+	self assert: (board indexOfPlayer: player1) equals: 3.
+	self assert: player1 laps equals: 1.
+]
+
+{ #category : 'tests - reversal' }
+CardTest >> testReversedWormHoleSendsToTheStartInTheFirstLap [
+
+	| game board player1 player2 turnOrder die reversal wormHoleY wormHoleZ |
+
+	die := MockedDie withSides: 2.
+	wormHoleY := WormHoleSquare new.
+	wormHoleZ := WormHoleSquare new.
+	wormHoleY pairWith: wormHoleZ.
+
+	board := Board withSquares: {
+		Square new.
+		Square new.
+		wormHoleY.
+		Square new.
+		Square new.
+		Square new.
+		Square new.
+		wormHoleZ.
+		Square new.
+		Square new }.
+
+	player1 := Player named: 'Player1'.
+	player2 := Player named: 'Player2'.
+	reversal := ReversalCard new.
+
+	turnOrder := TurnOrder withPlayers: { player1. player2 }.
+
+	game := Game
+		withBoard: board
+		turnOrder: turnOrder
+		dice: die
+		deck: (MockedDeck withSequence: { reversal. InstantCard new })
+		requiredLaps: 5.
+
+	game player: player1 playsCard: reversal on: wormHoleY.
+
+	board place: player1 at: 3.
+	game resolveLandingOf: player1.
+
+	self assert: (board indexOfPlayer: player1) equals: 1.
+	self assert: player1 laps equals: 0.
+]
+
 { #category : 'tests - mercenary' }
 CardTest >> testShipAndItsMercenaryDoNotBattle [
 
@@ -857,6 +1356,162 @@ CardTest >> testShipAndItsMercenaryLoseAShieldWhenLosingABattle [
 	self assert: player3 shields equals: 2.
 	self assert: (board indexOfPlayer: player3) equals: 8.
 	self assert: player2 shields equals: 3.
+]
+
+{ #category : 'tests - protector' }
+CardTest >> testShipCanBattleItsProtector [
+
+	| game board playerA playerB playerC turnOrder die protector  |
+
+	die := MockedSequencedDie withSequence: #(3 5 2).
+	board := Board withAmountOfSquares: 10.
+
+	playerA := Player named: 'Player A'.
+	playerB := Player named: 'Player B'.
+	playerC := Player named: 'Player C'.
+	protector := ProtectorCard new.
+
+	turnOrder := TurnOrder withPlayers: { playerA. playerB. playerC }.
+
+	game := Game
+		withBoard: board
+		turnOrder: turnOrder
+		dice: die
+		deck: (MockedDeck withSequence: { protector. InstantCard new })
+		requiredLaps: 5.
+
+	board place: playerA at: 1.
+	board place: playerB at: 4.
+	board place: playerC at: 8.
+
+
+	game player: playerA playsCard: protector on: playerB.
+
+	game playTurn. "A cae con su protectora y batallan: 2 contra 5"
+
+	self assert: (board indexOfPlayer: playerA) equals: 1.
+	self assert: (board indexOfPlayer: playerB) equals: 4.
+	self assert: playerB shields equals: 2.
+]
+
+{ #category : 'tests - protector' }
+CardTest >> testShipCanHaveManyProtectors [
+
+	| game board playerA playerB playerC playerD turnOrder die protector otherProtector |
+
+	die := MockedSequencedDie withSequence: #(3 5 2).
+	board := Board withAmountOfSquares: 10.
+
+	playerA := Player named: 'Player A'.
+	playerB := Player named: 'Player B'.
+	playerC := Player named: 'Player C'.
+	playerD := Player named: 'Player D'.
+	protector := ProtectorCard new.
+	otherProtector := ProtectorCard new.
+
+	turnOrder := TurnOrder withPlayers: { playerA. playerB. playerC. playerD }.
+
+	game := Game
+		withBoard: board
+		turnOrder: turnOrder
+		dice: die
+		deck: (MockedDeck withSequence: { protector. otherProtector })
+		requiredLaps: 5.
+
+	board place: playerA at: 1.
+	board place: playerB at: 8.
+	board place: playerC at: 4.
+	board place: playerD at: 9.
+	playerB loseShield.
+	playerB loseShield.
+	playerB loseShield.
+
+	game player: playerA playsCard: protector on: playerB.
+	game player: playerA playsCard: otherProtector on: playerD.
+
+	game playTurn. "A pierde, B esta penalizada y protege D"
+
+	self assert: playerA shields equals: 3.
+	self assert: playerD shields equals: 2.
+]
+
+{ #category : 'tests - protector' }
+CardTest >> testShipCanProtectManyShips [
+
+	| game board playerA playerB playerC turnOrder die protector otherProtector |
+
+	die := MockedSequencedDie withSequence: #(1 5 2 5 2).
+	board := Board withAmountOfSquares: 10.
+
+	playerA := Player named: 'Player A'.
+	playerB := Player named: 'Player B'.
+	playerC := Player named: 'Player C'.
+	protector := ProtectorCard new.
+	otherProtector := ProtectorCard new.
+
+	turnOrder := TurnOrder withPlayers: { playerA. playerC. playerB }.
+
+	game := Game
+		withBoard: board
+		turnOrder: turnOrder
+		dice: die
+		deck: (MockedDeck withSequence: { protector. InstantCard new. otherProtector. InstantCard new })
+		requiredLaps: 5.
+
+	board place: playerA at: 1.
+	board place: playerB at: 9.
+	board place: playerC at: 6.
+
+	game player: playerA playsCard: protector on: playerB.
+	game playTurn. "A avanza 1, ahora es el turno de C"
+	game player: playerC playsCard: otherProtector on: playerB.
+
+	board place: playerC at: 2.
+	game resolveCombatFor: playerC. "A 5 contra C 2, C pierde"
+
+	board place: playerA at: 1.
+	game resolveCombatFor: playerA. "C 5 contra A 2, A pierde"
+
+	self assert: playerB shields equals: 1.
+	self assert: playerA shields equals: 3.
+	self assert: playerC shields equals: 3.
+]
+
+{ #category : 'tests - protector' }
+CardTest >> testShipLosesItsOwnShieldWhileItsProtectorIsPenalized [
+
+	| game board playerA playerB playerC turnOrder die protector  |
+
+	die := MockedSequencedDie withSequence: #(3 5 2).
+	board := Board withAmountOfSquares: 10.
+
+	playerA := Player named: 'Player A'.
+	playerB := Player named: 'Player B'.
+	playerC := Player named: 'Player C'.
+	protector := ProtectorCard new.
+
+	turnOrder := TurnOrder withPlayers: { playerA. playerB. playerC }.
+
+	game := Game
+		withBoard: board
+		turnOrder: turnOrder
+		dice: die
+		deck: (MockedDeck withSequence: { protector. InstantCard new })
+		requiredLaps: 5.
+
+	board place: playerA at: 1.
+	board place: playerB at: 8.
+	board place: playerC at: 4.
+	playerB loseShield.
+	playerB loseShield.
+	playerB loseShield.
+
+	game player: playerA playsCard: protector on: playerB.
+
+	game playTurn. "A pierde y B esta penalizada"
+
+	self assert: playerA shields equals: 2.
+	self assert: playerB shields equals: 0.
 ]
 
 { #category : 'tests - speed' }
@@ -936,7 +1591,7 @@ CardTest >> testStandardDeckHasAllTheCards [
 
 	cards := (1 to: 500) collect: [ :each | aDeck draw ].
 
-	{ SpeedCard. MercenaryCard. AccelerationCard. CancellationCard. RedoCard. RepeatCard } do: [ :aCardType |
+	{ SpeedCard. MercenaryCard. AccelerationCard. CancellationCard. RedoCard. RepeatCard. ReversalCard. ProtectorCard } do: [ :aCardType |
 		self assert: (cards anySatisfy: [ :each | each isKindOf: aCardType ]) ].
 ]
 

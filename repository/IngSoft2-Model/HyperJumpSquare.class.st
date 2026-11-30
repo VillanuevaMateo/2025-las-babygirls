@@ -41,6 +41,18 @@ HyperJumpSquare >> applyEffectTo: aPlayer in: aGame [
 	aGame movePlayer: aPlayer by: steps
 ]
 
+{ #category : 'behavior' }
+HyperJumpSquare >> applyReversedEffectTo: aPlayer in: aGame [
+
+	| parsecs steps |
+
+	parsecs := self nextParsecValue.
+
+	steps := aGame stepsForParsecs: parsecs.
+
+	aGame movePlayer: aPlayer by: steps negated
+]
+
 { #category : 'testing' }
 HyperJumpSquare >> hasEffect [
 	^ true

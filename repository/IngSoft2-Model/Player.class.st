@@ -38,6 +38,21 @@ Player >> currentSquare [
 	^ currentSquare
 ]
 
+{ #category : 'cards' }
+Player >> discardRandomCard [
+
+	cards isEmpty ifTrue: [ ^ self ].
+	cards remove: cards atRandom.
+]
+
+{ #category : 'shields' }
+Player >> gainShield [
+
+	shields < 3 ifTrue: [
+		shields := shields + 1
+	].
+]
+
 { #category : 'accessing' }
 Player >> hasTurnsToSkip [
 	^ skippedTurns > 0

@@ -35,6 +35,18 @@ affectedPlayers do: [ :each |
 ].
 ]
 
+{ #category : 'behavior' }
+MoonWalkSquare >> applyReversedEffectTo: aPlayer in: aGame [
+
+	| affectedPlayers |
+
+	affectedPlayers := aGame players select: [ :each | each ~= aPlayer ].
+
+	affectedPlayers do: [ :each |
+		aGame movePlayer: each by: steps
+	].
+]
+
 { #category : 'testing' }
 MoonWalkSquare >> hasEffect [
 	^ true

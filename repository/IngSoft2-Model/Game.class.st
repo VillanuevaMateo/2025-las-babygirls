@@ -47,12 +47,32 @@ Game >> activeCards [
 { #category : 'combats' }
 Game >> applyCombatLossTo: aPlayer [
 
-	aPlayer loseShield.
+	| protector |
+
+	"pierde el escudo la primera protectora que no este penalizada"
+	protector := (self protectorsOf: aPlayer)
+		detect: [ :each | each shields > 0 ]
+		ifNone: [ nil ].
+
+	protector
+		ifNil: [ aPlayer loseShield ]
+		ifNotNil: [
+			protector loseShield.
+			protector shields = 0 ifTrue: [ self sendToStart: protector ] ].
+
 	board place: aPlayer at: 1.
 
 	(self mercenariesOf: aPlayer) do: [ :each |
 		each loseShield
 	].
+]
+
+{ #category : 'cards' }
+Game >> applyEffectOf: aSquare to: aPlayer [
+
+	(self isReversed: aSquare)
+		ifTrue: [ aSquare applyReversedEffectTo: aPlayer in: self ]
+		ifFalse: [ aSquare applyEffectTo: aPlayer in: self ]
 ]
 
 { #category : 'combats' }
@@ -108,6 +128,12 @@ Game >> dealInitialCards [
 ]
 
 { #category : 'cards' }
+Game >> discardRandomCardOf: aPlayer [
+
+	aPlayer discardRandomCard.
+]
+
+{ #category : 'cards' }
 Game >> giveCardTo: aPlayer [
 
 	aPlayer receiveCard: deck draw.
@@ -140,6 +166,12 @@ Game >> isMercenary: aPlayer [
 	]
 ]
 
+{ #category : 'cards' }
+Game >> isReversed: aSquare [
+
+	^ activeCards anySatisfy: [ :aCard | aCard reverses: aSquare ]
+]
+
 { #category : 'accessing' }
 Game >> isWinningPlayer: aPlayer [
 
@@ -170,6 +202,23 @@ Game >> mercenariesOf: aPlayer [
 { #category : 'moving players' }
 Game >> movePlayer: aPlayer by: steps [
 	board movePlayer: aPlayer by: steps.
+]
+
+{ #category : 'moving players' }
+Game >> movePlayer: aPlayer throughReversedWormHoleFrom: aWormHole to: anotherWormHole [
+
+	| from to |
+
+	from := board indexOf: aWormHole.
+	to := board indexOf: anotherWormHole.
+
+	"del extremo de abajo se va al de arriba de la vuelta anterior"
+	to > from ifTrue: [
+		aPlayer laps = 0 ifTrue: [ ^ self sendToStart: aPlayer ].
+		^ self movePlayer: aPlayer by: to - from - board size ].
+
+	"del extremo de arriba se va al de abajo de la vuelta siguiente"
+	self movePlayer: aPlayer by: to - from + board size
 ]
 
 { #category : 'moving players' }
@@ -294,6 +343,14 @@ Game >> positionOf: aPlayer [
 	^ board indexOfPlayer: aPlayer
 ]
 
+{ #category : 'cards' }
+Game >> protectorsOf: aPlayer [
+
+	^ activeCards inject: OrderedCollection new into: [ :protectors :aCard |
+		protectors addAll: (aCard protectorsOf: aPlayer); yourself
+	]
+]
+
 { #category : 'ranking' }
 Game >> rankOf: aPlayer [
 
@@ -312,7 +369,7 @@ Game >> ranking [
 Game >> repeatLastEffectOn: aPlayer [
 
 	lastLandedSquare ifNil: [ ^ self ].
-	lastLandedSquare applyEffectTo: aPlayer in: self.
+	self applyEffectOf: lastLandedSquare to: aPlayer.
 ]
 
 { #category : 'combats' }
@@ -345,7 +402,7 @@ Game >> resolveCombatFor: aPlayer [
 { #category : 'moving players' }
 Game >> resolveLandingOf: aPlayer [
 	lastLandedSquare := aPlayer currentSquare.
-	lastLandedSquare applyEffectTo: aPlayer in: self
+	self applyEffectOf: lastLandedSquare to: aPlayer
 ]
 
 { #category : 'rolling' }

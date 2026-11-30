@@ -29,6 +29,11 @@ Square >> applyEffectTo: aPlayer in: aBoard [
 	^nil.
 ]
 
+{ #category : 'behavior' }
+Square >> applyReversedEffectTo: aPlayer in: aGame [
+	^ self applyEffectTo: aPlayer in: aGame
+]
+
 { #category : 'testing' }
 Square >> hasEffect [
 	^ false
@@ -46,6 +51,11 @@ Square >> initialize [
 	super initialize.
 	
 	players := OrderedCollection new.
+]
+
+{ #category : 'testing' }
+Square >> isLinkedTo: aSquare [
+	^ false
 ]
 
 { #category : 'getter' }

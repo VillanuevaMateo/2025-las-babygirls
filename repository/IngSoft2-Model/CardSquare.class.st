@@ -15,6 +15,11 @@ CardSquare >> applyEffectTo: aPlayer in: aGame [
 	aGame giveCardTo: aPlayer
 ]
 
+{ #category : 'behavior' }
+CardSquare >> applyReversedEffectTo: aPlayer in: aGame [
+	aGame discardRandomCardOf: aPlayer
+]
+
 { #category : 'testing' }
 CardSquare >> hasEffect [
 	^ true

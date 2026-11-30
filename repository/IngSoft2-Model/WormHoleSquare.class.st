@@ -18,9 +18,19 @@ WormHoleSquare >> applyEffectTo: aPlayer in: aGame [
 	aGame place: aPlayer atSquare: pairedSquare.
 ]
 
+{ #category : 'behavior' }
+WormHoleSquare >> applyReversedEffectTo: aPlayer in: aGame [
+	aGame movePlayer: aPlayer throughReversedWormHoleFrom: self to: pairedSquare
+]
+
 { #category : 'testing' }
 WormHoleSquare >> hasEffect [
 	^ true
+]
+
+{ #category : 'testing' }
+WormHoleSquare >> isLinkedTo: aSquare [
+	^ pairedSquare = aSquare
 ]
 
 { #category : 'setting holes' }

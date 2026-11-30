@@ -21,7 +21,9 @@ Deck class >> standard [
 		AccelerationCard.
 		CancellationCard.
 		RedoCard.
-		RepeatCard
+		RepeatCard.
+		ReversalCard.
+		ProtectorCard
 	}
 ]
 

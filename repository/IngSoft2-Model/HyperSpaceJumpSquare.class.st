@@ -17,6 +17,12 @@ HyperSpaceJumpSquare >> applyEffectTo: aPlayer in: aBoard [
 	aPlayer loseShield.
 ]
 
+{ #category : 'behavior' }
+HyperSpaceJumpSquare >> applyReversedEffectTo: aPlayer in: aGame [
+	aGame movePlayer: aPlayer by: -4.
+	aPlayer gainShield.
+]
+
 { #category : 'testing' }
 HyperSpaceJumpSquare >> hasEffect [
 	^ true
