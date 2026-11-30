@@ -249,6 +249,59 @@ SquaresTest >> testCannotRemovePlayerThatIsNotInSquare [
 	self should: [ aSquare removePlayer: aPlayer ] raise: Error.
 ]
 
+{ #category : 'tests - special squares - card' }
+SquaresTest >> testCardSquareGivesACardFromTheDeckToThePlayer [
+
+	| game board player turnOrder die card1 card2 card3 |
+
+	die := MockedSequencedDie withSequence: #(1).
+
+	card1 := InstantCard new.
+	card2 := PermanentCard new.
+	card3 := InstantCard new.
+
+	board := Board withSquares: {
+		Square new.
+		CardSquare new.
+		Square new
+	}.
+
+	player := Player named: 'P1'.
+
+	turnOrder := TurnOrder withPlayers: { player }.
+
+	game := Game 
+		withBoard: board 
+		turnOrder: turnOrder 
+		dice: die 
+		deck: (MockedDeck withSequence: { card1. card2. card3 })
+		requiredLaps: 5.
+
+	board place: player at: 1.
+
+	game performMoveFor: player.
+
+	self assert: player cards size equals: 3.
+	self assert: (player cards includes: card3).
+	self assert: (board indexOfPlayer: player) equals: 2.
+]
+
+{ #category : 'tests - squares creation' }
+SquaresTest >> testCardSquaresAndEmptySquaresAppearWithTheirProbabilities [
+
+	| board squares total cardSquareRatio emptySquareRatio |
+
+	total := 2000.
+	board := Board withAmountOfSquares: total using: SquareDistribution new.
+	squares := board squares.
+
+	cardSquareRatio := (squares count: [ :each | each isKindOf: CardSquare ]) / total.
+	emptySquareRatio := (squares count: [ :each | each class = Square ]) / total.
+
+	self assert: (cardSquareRatio between: 0.07 and: 0.13).
+	self assert: (emptySquareRatio between: 0.33 and: 0.43).
+]
+
 { #category : 'tests - squares creation' }
 SquaresTest >> testCreateSquare [
 

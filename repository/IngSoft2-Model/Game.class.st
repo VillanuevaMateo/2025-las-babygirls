@@ -74,8 +74,14 @@ Game >> currentPlayer [
 Game >> dealInitialCards [
 
 	self players do: [ :each |
-		2 timesRepeat: [ each receiveCard: deck draw ]
+		2 timesRepeat: [ self giveCardTo: each ]
 	].
+]
+
+{ #category : 'cards' }
+Game >> giveCardTo: aPlayer [
+
+	aPlayer receiveCard: deck draw.
 ]
 
 { #category : 'accessing' }
