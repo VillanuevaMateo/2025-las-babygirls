@@ -62,6 +62,32 @@ GameTest >> testGameHasWinnerWhenPlayerReachesLastSquare [
 ]
 
 { #category : 'tests - moving players' }
+GameTest >> testGameMovesPlayerByTheSumOfAllDice [
+
+	| board player game turnOrder diceCup |
+	
+	board := Board withAmountOfSquares: 10.
+	player := Player named: 'Player 1'.
+	
+	board place: player at: 1.
+	
+	turnOrder := TurnOrder withPlayers: { player }.
+	diceCup := DiceCup withDice: {
+		MockedDie withSides: 2.
+		MockedDie withSides: 4 }.
+	
+	game := Game 
+		withBoard: board 
+		turnOrder: turnOrder 
+		die: diceCup
+		requiredLaps: 1.
+	
+	game playTurn.
+	
+	self assert: player currentSquare equals: (board squareAt: 7).
+]
+
+{ #category : 'tests - moving players' }
 GameTest >> testGamePlayTurnMovesNextPlayer [
 
 	| aBoard player1 player2 turnOrder aDie aGame |
