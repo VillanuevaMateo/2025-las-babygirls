@@ -18,6 +18,41 @@ DieTest >> should: anErrorBlock raise: anErrorClass withMessageText: errorMessag
 ]
 
 { #category : 'tests' }
+DieTest >> testWhenADiceCupHasNoDiceThenFail [
+
+	| aDiceCup |
+
+	self
+		should: [ aDiceCup := DiceCup withDice: {  } ]
+		raise: Error
+		withMessageText: 'The dice cup must have at least one die'.
+]
+
+{ #category : 'tests' }
+DieTest >> testWhenADiceCupHasDiceWithDifferentSidesTheRollIsBetweenTheirLimits [
+
+	| aDiceCup aRoll |
+	aDiceCup := DiceCup withDice: {
+		Die withSides: 4.
+		Die withSides: 10 }.
+
+	100 timesRepeat: [
+		aRoll := aDiceCup roll.
+		self assert: (aRoll between: 2 and: 14) ].
+]
+
+{ #category : 'tests' }
+DieTest >> testWhenADiceCupRollsTheValueIsTheSumOfItsDice [
+
+	| aDiceCup |
+	aDiceCup := DiceCup withDice: {
+		MockedDie withSides: 3.
+		MockedDie withSides: 5.
+		MockedDie withSides: 8 }.
+	self assert: (aDiceCup roll) equals: 16.
+]
+
+{ #category : 'tests' }
 DieTest >> testWhenADiceRollsTheValueIsCorrect [
 
 	| aDie aNumber |
