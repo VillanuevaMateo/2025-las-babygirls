@@ -8,9 +8,9 @@ Class {
 		'sequence',
 		'nextRoll'
 	],
-	#category : 'IngSoft2-Model-Game',
-	#package : 'IngSoft2-Model',
-	#tag : 'Game'
+	#category : 'IngSoft2-Tests-Mocks',
+	#package : 'IngSoft2-Tests',
+	#tag : 'Mocks'
 }
 
 { #category : 'initialize' }
