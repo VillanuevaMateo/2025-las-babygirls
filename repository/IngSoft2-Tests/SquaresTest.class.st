@@ -6,6 +6,17 @@ Class {
 	#tag : 'Board-Tests'
 }
 
+{ #category : 'asserting' }
+SquaresTest >> should: anErrorBlock raise: anErrorClass withMessageText: errorMessage [
+
+	self
+		should: anErrorBlock
+		raise: anErrorClass
+		withExceptionDo: [ :error |
+			self assert: (error messageText) equals:
+				errorMessage ]
+]
+
 { #category : 'tests - Players' }
 SquaresTest >> testAddPlayerToSquareList [
 
@@ -492,6 +503,40 @@ SquaresTest >> testRemovePlayerFromSquare [
 	
 	self assert: aSquare amountOfPlayersInSquare equals: 0.
 	self deny: (aSquare hasPlayer: aPlayer).
+]
+
+{ #category : 'tests -special squares - wormHole' }
+SquaresTest >> testWormHoleEndsCanBeConfigured [
+
+	| board wormHoleY wormHoleZ |
+
+	board := Board withAmountOfSquares: 10 using: (SquareDistribution withWormHoleAt: 2 and: 10).
+
+	wormHoleY := board squareAt: 2.
+	wormHoleZ := board squareAt: 10.
+
+	self assert: (wormHoleY isKindOf: WormHoleSquare).
+	self assert: (wormHoleZ isKindOf: WormHoleSquare).
+	self assert: wormHoleY pairedSquare equals: wormHoleZ.
+	self assert: wormHoleZ pairedSquare equals: wormHoleY.
+]
+
+{ #category : 'tests -special squares - wormHole' }
+SquaresTest >> testWormHoleEndsMustBeDifferent [
+
+	self
+		should: [ SquareDistribution withWormHoleAt: 3 and: 3 ]
+		raise: Error
+		withMessageText: 'The ends of the wormhole must be different'.
+]
+
+{ #category : 'tests -special squares - wormHole' }
+SquaresTest >> testWormHoleEndsMustBeInsideTheBoard [
+
+	self
+		should: [ Board withAmountOfSquares: 10 using: (SquareDistribution withWormHoleAt: 2 and: 11) ]
+		raise: Error
+		withMessageText: 'The ends of the wormhole must be inside the board'.
 ]
 
 { #category : 'tests - squares creation' }

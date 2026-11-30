@@ -4,10 +4,21 @@ knows the distribution assigned for each type of square
 Class {
 	#name : 'SquareDistribution',
 	#superclass : 'Object',
+	#instVars : [
+		'wormHolePositions'
+	],
 	#category : 'IngSoft2-Model-Squares',
 	#package : 'IngSoft2-Model',
 	#tag : 'Squares'
 }
+
+{ #category : 'initialization' }
+SquareDistribution class >> withWormHoleAt: aPosition and: anotherPosition [
+
+	aPosition = anotherPosition ifTrue: [
+		Error signal: 'The ends of the wormhole must be different' ].
+	^ self new initializeWithWormHoleAt: aPosition and: anotherPosition.
+]
 
 { #category : 'behavior' }
 SquareDistribution >> generateSquares: amount [
@@ -26,12 +37,18 @@ SquareDistribution >> generateSquares: amount [
 	wormHoleA pairWith: wormHoleB.
 
 	"elegir dos posiciones distintas"
-	positions := self randomTwoDistinctPositionsIn: amount.
+	positions := self wormHolePositionsIn: amount.
 
 	squares at: positions first put: wormHoleA.
 	squares at: positions second put: wormHoleB.
 
 	^ squares
+]
+
+{ #category : 'initialization' }
+SquareDistribution >> initializeWithWormHoleAt: aPosition and: anotherPosition [
+
+	wormHolePositions := { aPosition. anotherPosition }.
 ]
 
 { #category : 'behavior' }
@@ -65,4 +82,17 @@ SquareDistribution >> randomTwoDistinctPositionsIn: amount [
 	].
 
 	^ { first. second }
+]
+
+{ #category : 'behavior' }
+SquareDistribution >> wormHolePositionsIn: amount [
+
+	wormHolePositions ifNil: [
+		^ self randomTwoDistinctPositionsIn: amount ].
+
+	(wormHolePositions allSatisfy: [ :each | each between: 1 and: amount ])
+		ifFalse: [
+			Error signal: 'The ends of the wormhole must be inside the board' ].
+
+	^ wormHolePositions
 ]
