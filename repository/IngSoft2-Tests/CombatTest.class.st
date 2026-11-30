@@ -28,7 +28,7 @@ CombatTest >> testCombatSendsLowestRollToStart [
 	game := Game 
 		withBoard: board 
 		turnOrder: turnOrder 
-		die: die 
+		dice: die 
 		requiredLaps: 5.
 
 	board place: p1 at: 2.
@@ -65,7 +65,7 @@ CombatTest >> testCombatTieAllLowestLose [
 	game := Game 
 		withBoard: board 
 		turnOrder: turnOrder 
-		die: die 
+		dice: die 
 		requiredLaps: 5.
 
 	board place: p1 at: 1.
@@ -103,7 +103,7 @@ CombatTest >> testPlayersFightWhenLandingOnSameSquare [
 	game := Game 
 		withBoard: board 
 		turnOrder: turnOrder 
-		die: die 
+		dice: die 
 		requiredLaps: 5.
 
 	board place: player1 at: 1.

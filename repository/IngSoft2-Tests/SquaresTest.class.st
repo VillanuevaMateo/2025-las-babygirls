@@ -46,7 +46,7 @@ SquaresTest >> testAtomicBombDoesNotAffectLaps [
 	game := Game 
 		withBoard: board 
 		turnOrder: turnOrder 
-		die: die 
+		dice: die 
 		requiredLaps: 5.
 
 	board place: player at: 2.
@@ -80,7 +80,7 @@ SquaresTest >> testAtomicBombSendsAllPlayersLoseShield [
 	game := Game 
 		withBoard: board 
 		turnOrder: turnOrder 
-		die: die 
+		dice: die 
 		requiredLaps: 5.
 
 	board place: player1 at: 2. "cae en bomba"
@@ -121,7 +121,7 @@ SquaresTest >> testAtomicBombSendsAllPlayersToStart [
 	game := Game 
 		withBoard: board 
 		turnOrder: turnOrder 
-		die: die 
+		dice: die 
 		requiredLaps: 5.
 
 	board place: player1 at: 2. "cae en bomba"
@@ -153,7 +153,7 @@ SquaresTest >> testBlackHoleMovesPlayerBackwardsFourSquares [
 	player := Player named: 'Player1'.
 	turnOrder := TurnOrder withPlayers: { player }.
 
-	game := Game withBoard: board turnOrder: turnOrder die: die requiredLaps: 5.
+	game := Game withBoard: board turnOrder: turnOrder dice: die requiredLaps: 5.
 
 	board place: player at: 5.
 
@@ -182,7 +182,7 @@ SquaresTest >> testBlackHoleWrapsAroundBoard [
 	game := Game 
 		withBoard: board 
 		turnOrder: turnOrder 
-		die: die 
+		dice: die 
 		requiredLaps: 5.
 
 	board place: player at: 1.
@@ -268,7 +268,7 @@ SquaresTest >> testHyperJumpConsumesValuesInOrder [
 	game := Game 
 		withBoard: board 
 		turnOrder: turnOrder 
-		die: die 
+		dice: die 
 		requiredLaps: 5.
 
 	board place: player at: 2.
@@ -306,7 +306,7 @@ SquaresTest >> testHyperJumpMovesPlayerUsingParsecs [
 	game := Game 
 		withBoard: board 
 		turnOrder: turnOrder 
-		die: die 
+		dice: die 
 		requiredLaps: 5.
 
 	board place: player at: 2.
@@ -339,7 +339,7 @@ SquaresTest >> testHyperSpaceJumpMovesPlayerForwardFourSquares [
 	game := Game 
 		withBoard: board 
 		turnOrder: turnOrder 
-		die: die 
+		dice: die 
 		requiredLaps: 5.
 
 	board place: player at: 2.
@@ -371,7 +371,7 @@ SquaresTest >> testHyperSpaceJumpPlayerLosesShield [
 	game := Game 
 		withBoard: board 
 		turnOrder: turnOrder 
-		die: die 
+		dice: die 
 		requiredLaps: 5.
 
 	board place: player at: 2.
@@ -402,7 +402,7 @@ SquaresTest >> testHyperSpaceJumpWrapsAroundBoard [
 	game := Game 
 		withBoard: board 
 		turnOrder: turnOrder 
-		die: die 
+		dice: die 
 		requiredLaps: 5.
 
 	board place: player at: 4.
@@ -433,7 +433,7 @@ SquaresTest >> testMoonWalkMovesAllOtherPlayersBackwards [
 
 	turnOrder := TurnOrder withPlayers: { player1. player2. player3 }.
 
-	game := Game withBoard: board turnOrder: turnOrder die: die requiredLaps: 5.
+	game := Game withBoard: board turnOrder: turnOrder dice: die requiredLaps: 5.
 
 	board place: player1 at: 1.
 	board place: player2 at: 3.

@@ -7,7 +7,7 @@ Class {
 	#instVars : [
 		'board',
 		'turnOrder',
-		'die',
+		'dice',
 		'winner',
 		'requiredLaps'
 	],
@@ -17,9 +17,9 @@ Class {
 }
 
 { #category : 'initialization' }
-Game class >> withBoard: aBoard turnOrder: aTurnOrder die: aDie requiredLaps: aNumber [
+Game class >> withBoard: aBoard turnOrder: aTurnOrder dice: aDice requiredLaps: aNumber [
 
-	^self new initializeWithBoard: aBoard turnOrder: aTurnOrder die: aDie requiredLaps: aNumber.
+	^self new initializeWithBoard: aBoard turnOrder: aTurnOrder dice: aDice requiredLaps: aNumber.
 ]
 
 { #category : 'combats' }
@@ -50,11 +50,11 @@ Game >> hasWinner [
 ]
 
 { #category : 'initialization' }
-Game >> initializeWithBoard: aBoard turnOrder: aTurnOrder die: aDie requiredLaps: laps [
+Game >> initializeWithBoard: aBoard turnOrder: aTurnOrder dice: aDice requiredLaps: laps [
 
 	board := aBoard.
 	turnOrder := aTurnOrder.
-	die := aDie.
+	dice := aDice.
 	requiredLaps := laps.
 ]
 
@@ -74,7 +74,7 @@ Game >> movePlayerByDieRoll: aPlayer [
 
 	| steps |
 
-	steps := die roll.
+	steps := dice roll.
 
 	self movePlayer: aPlayer by: steps.
 ]
@@ -84,7 +84,7 @@ Game >> performMoveFor: aPlayer [
 
 	| steps |
 
-	steps := die roll.
+	steps := dice roll.
 
 	board movePlayer: aPlayer by: steps.
 
@@ -162,7 +162,7 @@ Game >> resolveCombatFor: aPlayer [
 	playersHere size <= 1 ifTrue: [ ^ self ].
 
 	rolls := playersHere collect: [ :each |
-		each -> die roll
+		each -> dice roll
 	].
 
 	minRoll := (rolls collect: [ :assoc | assoc value ]) min.

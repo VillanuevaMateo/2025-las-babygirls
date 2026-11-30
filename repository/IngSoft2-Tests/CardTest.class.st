@@ -22,7 +22,7 @@ CardTest >> testPlayerCanPlayACard [
 	game := Game
 		withBoard: board
 		turnOrder: turnOrder
-		die: die
+		dice: die
 		requiredLaps: 5.
 
 	game player: player playsCard: card.
@@ -49,7 +49,7 @@ CardTest >> testPlayerCanPlayInstantCardOutsideItsTurn [
 	game := Game
 		withBoard: board
 		turnOrder: turnOrder
-		die: die
+		dice: die
 		requiredLaps: 5.
 
 	game player: player2 playsCard: card.
@@ -79,7 +79,7 @@ CardTest >> testPlayerCannotPlayPermanentCardOutsideItsTurn [
 	game := Game
 		withBoard: board
 		turnOrder: turnOrder
-		die: die
+		dice: die
 		requiredLaps: 5.
 
 	self

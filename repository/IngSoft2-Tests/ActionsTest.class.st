@@ -26,7 +26,7 @@ ActionsTest >> testPlayerMovesUsingMoveAction [
 	game := Game 
 		withBoard: board 
 		turnOrder: turnOrder 
-		die: die 
+		dice: die 
 		requiredLaps: 5.
 
 	board place: player at: 1.
@@ -52,7 +52,7 @@ ActionsTest >> testSkipTurn [
 	game := Game 
 		withBoard: board 
 		turnOrder: turnOrder 
-		die: die
+		dice: die
 		requiredLaps: 2.
 	action := RestAction new.
 
@@ -81,7 +81,7 @@ ActionsTest >> testSkippedTurnIgnoresChosenAction [
 	game := Game 
 		withBoard: board 
 		turnOrder: turnOrder 
-		die: die
+		dice: die
 		requiredLaps: 2.
 
 	action := MoveAction new.

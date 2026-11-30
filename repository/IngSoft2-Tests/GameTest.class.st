@@ -22,7 +22,7 @@ GameTest >> testGameDoesNotPlayTurnWhenFinished [
 	game := Game 
 		withBoard: board 
 		turnOrder: turnOrder 
-		die: die
+		dice: die
 		requiredLaps: 1.
 	
 	"Primer turno: gana"
@@ -52,7 +52,7 @@ GameTest >> testGameHasWinnerWhenPlayerReachesLastSquare [
 	game := Game 
 		withBoard: board 
 		turnOrder: turnOrder 
-		die: die
+		dice: die
 		requiredLaps: 1.
 	
 	game playTurn.
@@ -79,7 +79,7 @@ GameTest >> testGameMovesPlayerByTheSumOfAllDice [
 	game := Game 
 		withBoard: board 
 		turnOrder: turnOrder 
-		die: diceCup
+		dice: diceCup
 		requiredLaps: 1.
 	
 	game playTurn.
@@ -116,7 +116,7 @@ GameTest >> testGamePlayTurnMovesNextPlayer [
 	aGame := Game 
 		withBoard: aBoard 
 		turnOrder: turnOrder 
-		die: aDie
+		dice: aDie
 		requiredLaps: 1.
 	
 	aGame playTurn.
@@ -160,7 +160,7 @@ GameTest >> testPlayerWinsAfterCompletingRequiredLaps [
 	game := Game 
 		withBoard: board 
 		turnOrder: turnOrder 
-		die: die
+		dice: die
 		requiredLaps: 2.
 	
 	game playTurn.

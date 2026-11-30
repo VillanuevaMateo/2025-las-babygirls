@@ -69,7 +69,7 @@ PlayerTest >> testPlayerRestsInsteadOfMoving [
 	game := Game 
 		withBoard: board 
 		turnOrder: turnOrder 
-		die: die
+		dice: die
 		requiredLaps: 1.
 		
 	game playTurn.
