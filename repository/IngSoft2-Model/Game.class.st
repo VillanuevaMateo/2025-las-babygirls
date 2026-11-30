@@ -92,6 +92,11 @@ Game >> performMoveFor: aPlayer [
 	self resolveCombatFor: aPlayer.
 ]
 
+{ #category : 'moving players' }
+Game >> place: aPlayer atSquare: aSquare [
+	board place: aPlayer atSquare: aSquare
+]
+
 { #category : 'play turn' }
 Game >> playTurn [
 

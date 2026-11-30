@@ -14,8 +14,8 @@ Class {
 }
 
 { #category : 'behavior' }
-WormHoleSquare >> applyEffectTo: aPlayer in: aBoard [
-	aBoard place: aPlayer atSquare: pairedSquare.
+WormHoleSquare >> applyEffectTo: aPlayer in: aGame [
+	aGame place: aPlayer atSquare: pairedSquare.
 ]
 
 { #category : 'setting holes' }

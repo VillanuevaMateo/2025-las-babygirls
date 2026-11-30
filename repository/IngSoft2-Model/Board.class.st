@@ -110,7 +110,7 @@ Board >> place: aPlayer at: anIndex [
 
 { #category : 'behavior' }
 Board >> place: aPlayer atSquare: aSquare [
-	aPlayer moveTo: aSquare
+	self place: aPlayer at: (self indexOf: aSquare)
 ]
 
 { #category : 'accessing' }

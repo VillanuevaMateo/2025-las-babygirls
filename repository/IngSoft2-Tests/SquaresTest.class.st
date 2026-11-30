@@ -483,6 +483,80 @@ SquaresTest >> testPlayerEntersWormHoleAndExitsAtPairedSquare [
 	self assert: player currentSquare equals: wormHoleEntry.
 ]
 
+{ #category : 'tests -special squares - wormHole' }
+SquaresTest >> testPlayerThatLandsOnWormHoleTravelsToTheOtherEnd [
+
+	| game board player turnOrder die wormHoleY wormHoleZ |
+
+	die := MockedSequencedDie withSequence: #(1).
+
+	wormHoleY := WormHoleSquare new.
+	wormHoleZ := WormHoleSquare new.
+	wormHoleY pairWith: wormHoleZ.
+
+	board := Board withSquares: {
+		Square new.
+		wormHoleY.
+		Square new.
+		Square new.
+		wormHoleZ
+	}.
+
+	player := Player named: 'P1'.
+	board place: player at: 1.
+
+	turnOrder := TurnOrder withPlayers: { player }.
+
+	game := Game 
+		withBoard: board 
+		turnOrder: turnOrder 
+		dice: die 
+		requiredLaps: 5.
+
+	game playTurn.
+
+	self assert: (board indexOfPlayer: player) equals: 5.
+	self assert: (wormHoleZ hasPlayer: player).
+	self deny: (wormHoleY hasPlayer: player).
+]
+
+{ #category : 'tests -special squares - wormHole' }
+SquaresTest >> testPlayerThatLandsOnWormHoleZTravelsBackToY [
+
+	| game board player turnOrder die wormHoleY wormHoleZ |
+
+	die := MockedSequencedDie withSequence: #(1).
+
+	wormHoleY := WormHoleSquare new.
+	wormHoleZ := WormHoleSquare new.
+	wormHoleY pairWith: wormHoleZ.
+
+	board := Board withSquares: {
+		Square new.
+		wormHoleY.
+		Square new.
+		Square new.
+		wormHoleZ
+	}.
+
+	player := Player named: 'P1'.
+	board place: player at: 4.
+
+	turnOrder := TurnOrder withPlayers: { player }.
+
+	game := Game 
+		withBoard: board 
+		turnOrder: turnOrder 
+		dice: die 
+		requiredLaps: 5.
+
+	game playTurn.
+
+	self assert: (board indexOfPlayer: player) equals: 2.
+	self assert: (wormHoleY hasPlayer: player).
+	self deny: (wormHoleZ hasPlayer: player).
+]
+
 { #category : 'tests - Players' }
 SquaresTest >> testRemovePlayerFromSquare [
 
