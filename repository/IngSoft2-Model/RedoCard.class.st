@@ -33,3 +33,9 @@ RedoCard >> playedCard [
 
 	^ redoneCard
 ]
+
+{ #category : 'validation' }
+RedoCard >> validateTarget: aTarget playedBy: aPlayer in: aGame [
+
+	aGame lastPlayedCard validateTarget: aTarget playedBy: aPlayer in: aGame
+]

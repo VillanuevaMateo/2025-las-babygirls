@@ -17,6 +17,7 @@ Deck class >> standard [
 
 	^ self withCardTypes: {
 		SpeedCard.
+		MercenaryCard.
 		AccelerationCard.
 		CancellationCard.
 		RedoCard.

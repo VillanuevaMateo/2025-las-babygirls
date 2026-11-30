@@ -49,6 +49,17 @@ Game >> applyCombatLossTo: aPlayer [
 
 	aPlayer loseShield.
 	board place: aPlayer at: 1.
+
+	(self mercenariesOf: aPlayer) do: [ :each |
+		each loseShield
+	].
+]
+
+{ #category : 'combats' }
+Game >> areAllies: aPlayer and: anotherPlayer [
+
+	^ ((self mercenariesOf: aPlayer) includes: anotherPlayer)
+		or: [ (self mercenariesOf: anotherPlayer) includes: aPlayer ]
 ]
 
 { #category : 'validation' }
@@ -56,6 +67,14 @@ Game >> assertIsInGame: aPlayer [
 
 	(self players includes: aPlayer) ifFalse: [
 		Error signal: 'The player is not in the game' ]
+]
+
+{ #category : 'combats' }
+Game >> battleRollFor: aPlayer [
+
+	^ (self rollFor: aPlayer) + ((self mercenariesOf: aPlayer)
+		inject: 0
+		into: [ :total :each | total + (self rollFor: each) ])
 ]
 
 { #category : 'accessing' }
@@ -113,6 +132,14 @@ Game >> initializeWithBoard: aBoard turnOrder: aTurnOrder dice: aDice deck: aDec
 	self dealInitialCards.
 ]
 
+{ #category : 'cards' }
+Game >> isMercenary: aPlayer [
+
+	^ self players anySatisfy: [ :each |
+		(self mercenariesOf: each) includes: aPlayer
+	]
+]
+
 { #category : 'accessing' }
 Game >> isWinningPlayer: aPlayer [
 
@@ -130,6 +157,14 @@ Game >> lapsOf: aPlayer [
 Game >> lastPlayedCard [
 
 	^ lastPlayedCard
+]
+
+{ #category : 'cards' }
+Game >> mercenariesOf: aPlayer [
+
+	^ activeCards inject: OrderedCollection new into: [ :mercenaries :aCard |
+		mercenaries addAll: (aCard mercenariesOf: aPlayer); yourself
+	]
 ]
 
 { #category : 'moving players' }
@@ -240,6 +275,7 @@ Game >> player: aPlayer playsCard: aCard on: aTarget [
 
 	(aCard canBePlayedBy: aPlayer in: self)
 		ifFalse: [ self error: 'Card cannot be played now' ].
+	aCard validateTarget: aTarget playedBy: aPlayer in: self.
 
 	aPlayer playCard: aCard.
 	aCard applyTo: self playedBy: aPlayer on: aTarget.
@@ -284,12 +320,15 @@ Game >> resolveCombatFor: aPlayer [
 
 	| playersHere rolls minRoll losers |
 
-	playersHere := aPlayer currentSquare players.
+	"una nave no batalla con sus aliadas (sus mercenarias o de quien es mercenaria)"
+	playersHere := aPlayer currentSquare players reject: [ :each |
+		each ~= aPlayer and: [ self areAllies: aPlayer and: each ]
+	].
 
 	playersHere size <= 1 ifTrue: [ ^ self ].
 
 	rolls := playersHere collect: [ :each |
-		each -> (self rollFor: each)
+		each -> (self battleRollFor: each)
 	].
 
 	minRoll := (rolls collect: [ :assoc | assoc value ]) min.

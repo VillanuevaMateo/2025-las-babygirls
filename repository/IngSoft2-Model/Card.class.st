@@ -27,6 +27,12 @@ Card >> canBePlayedBy: aPlayer in: aGame [
 ]
 
 { #category : 'accessing' }
+Card >> mercenariesOf: aPlayer [
+
+	^ #()
+]
+
+{ #category : 'accessing' }
 Card >> playedCard [
 
 	^ self
@@ -36,4 +42,10 @@ Card >> playedCard [
 Card >> rollBonusFor: aPlayer [
 
 	^ 0
+]
+
+{ #category : 'validation' }
+Card >> validateTarget: aTarget playedBy: aPlayer in: aGame [
+
+	^ self
 ]
