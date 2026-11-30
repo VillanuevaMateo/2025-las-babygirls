@@ -157,6 +157,14 @@ Game >> players [
 	^ turnOrder players
 ]
 
+{ #category : 'accessing' }
+Game >> positionOf: aPlayer [
+
+	(self players includes: aPlayer) ifFalse: [
+		Error signal: 'The player is not in the game' ].
+	^ board indexOfPlayer: aPlayer
+]
+
 { #category : 'combats' }
 Game >> resolveCombatFor: aPlayer [
 

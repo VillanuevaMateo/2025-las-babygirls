@@ -6,6 +6,17 @@ Class {
 	#tag : 'Game-Tests'
 }
 
+{ #category : 'asserting' }
+GameTest >> should: anErrorBlock raise: anErrorClass withMessageText: errorMessage [
+
+	self
+		should: anErrorBlock
+		raise: anErrorClass
+		withExceptionDo: [ :error |
+			self assert: (error messageText) equals:
+				errorMessage ]
+]
+
 { #category : 'tests - game ending' }
 GameTest >> testGameDoesNotPlayTurnWhenFinished [
 
@@ -127,6 +138,89 @@ GameTest >> testGamePlayTurnMovesNextPlayer [
 	
 	self assert: player2 currentSquare equals: (aBoard squareAt: 6).
 	
+]
+
+{ #category : 'tests - positions' }
+GameTest >> testGameKnowsTheSquareWhereEachPlayerIs [
+
+	| aBoard player1 player2 turnOrder aDie aGame |
+	
+	aBoard := Board withAmountOfSquares: 10.
+	player1 := Player named: 'Player 1'.
+	player2 := Player named: 'Player 2'.
+	
+	aBoard place: player1 at: 1.
+	aBoard place: player2 at: 1.
+	
+	turnOrder := TurnOrder withPlayers: { player1 . player2 }.
+	aDie := MockedSequencedDie withSequence: #(3 5).
+	
+	aGame := Game 
+		withBoard: aBoard 
+		turnOrder: turnOrder 
+		dice: aDie
+		requiredLaps: 1.
+	
+	aGame playTurn.
+	aGame playTurn.
+	
+	self assert: (aGame positionOf: player1) equals: 4.
+	self assert: (aGame positionOf: player2) equals: 6.
+]
+
+{ #category : 'tests - positions' }
+GameTest >> testGameKnowsTheSquareWhereEachPlayerEndedWhenFinished [
+
+	| board player1 player2 game turnOrder aDie |
+	
+	board := Board withAmountOfSquares: 5.
+	player1 := Player named: 'Player 1'.
+	player2 := Player named: 'Player 2'.
+	
+	board place: player1 at: 3.
+	board place: player2 at: 1.
+	
+	turnOrder := TurnOrder withPlayers: { player1 . player2 }.
+	aDie := MockedSequencedDie withSequence: #(3 2).
+	
+	game := Game 
+		withBoard: board 
+		turnOrder: turnOrder 
+		dice: aDie
+		requiredLaps: 1.
+	
+	game playTurn.
+	game playTurn.
+	
+	self assert: game winner equals: player1.
+	self assert: (game positionOf: player1) equals: 1.
+	self assert: (game positionOf: player2) equals: 1.
+]
+
+{ #category : 'tests - positions' }
+GameTest >> testGameCannotKnowThePositionOfAPlayerOutsideTheGame [
+
+	| board player outsider game turnOrder die |
+	
+	board := Board withAmountOfSquares: 5.
+	player := Player named: 'Player 1'.
+	outsider := Player named: 'Player 2'.
+	
+	board place: player at: 1.
+	
+	turnOrder := TurnOrder withPlayers: { player }.
+	die := MockedDie withSides: 2.
+	
+	game := Game 
+		withBoard: board 
+		turnOrder: turnOrder 
+		dice: die
+		requiredLaps: 1.
+	
+	self
+		should: [ game positionOf: outsider ]
+		raise: Error
+		withMessageText: 'The player is not in the game'.
 ]
 
 { #category : 'tests - moving players' }
