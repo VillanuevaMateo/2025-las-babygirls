@@ -278,6 +278,33 @@ GameTest >> testGameCannotKnowTheLapOfAPlayerOutsideTheGame [
 ]
 
 { #category : 'tests - ranking' }
+GameTest >> testRankingBreaksTiesByTurnOrder [
+
+	| board player1 player2 player3 game turnOrder die |
+	
+	board := Board withAmountOfSquares: 10.
+	player1 := Player named: 'Player 1'.
+	player2 := Player named: 'Player 2'.
+	player3 := Player named: 'Player 3'.
+	
+	board place: player1 at: 4.
+	board place: player2 at: 4.
+	board place: player3 at: 4.
+	
+	turnOrder := TurnOrder withPlayers: { player2 . player3 . player1 }.
+	die := MockedDie withSides: 2.
+	
+	game := Game 
+		withBoard: board 
+		turnOrder: turnOrder 
+		dice: die
+		requiredLaps: 5.
+	
+	self assert: game ranking equals: { player2 . player3 . player1 }.
+	self assert: (game rankOf: player1) equals: 3.
+]
+
+{ #category : 'tests - ranking' }
 GameTest >> testRankingOrdersPlayersByLapsAndThenBySquare [
 
 	| board player1 player2 player3 game turnOrder die |

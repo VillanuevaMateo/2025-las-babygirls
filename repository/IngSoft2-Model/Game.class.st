@@ -156,6 +156,19 @@ Game >> playTurnWith: anAction [
 	self checkWinner: currentPlayer.
 ]
 
+{ #category : 'ranking' }
+Game >> player: aPlayer isAheadOf: anotherPlayer [
+
+	aPlayer laps ~= anotherPlayer laps ifTrue: [
+		^ aPlayer laps > anotherPlayer laps ].
+
+	(self positionOf: aPlayer) ~= (self positionOf: anotherPlayer) ifTrue: [
+		^ (self positionOf: aPlayer) > (self positionOf: anotherPlayer) ].
+
+	"empate: va primero el que juega antes"
+	^ (self players indexOf: aPlayer) < (self players indexOf: anotherPlayer)
+]
+
 { #category : 'cards' }
 Game >> player: aPlayer playsCard: aCard [
 
@@ -189,10 +202,7 @@ Game >> rankOf: aPlayer [
 Game >> ranking [
 
 	^ (self players asSortedCollection: [ :aPlayer :anotherPlayer |
-		aPlayer laps > anotherPlayer laps or: [
-			aPlayer laps = anotherPlayer laps and: [
-				(self positionOf: aPlayer) >= (self positionOf: anotherPlayer) ] ] ])
-		asArray
+		self player: aPlayer isAheadOf: anotherPlayer ]) asArray
 ]
 
 { #category : 'combats' }
