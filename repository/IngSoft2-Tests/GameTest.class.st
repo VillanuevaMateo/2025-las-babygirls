@@ -223,6 +223,119 @@ GameTest >> testGameCannotKnowThePositionOfAPlayerOutsideTheGame [
 		withMessageText: 'The player is not in the game'.
 ]
 
+{ #category : 'tests - laps' }
+GameTest >> testGameKnowsTheLapOfEachPlayer [
+
+	| board player1 player2 game turnOrder aDie |
+	
+	board := Board withAmountOfSquares: 5.
+	player1 := Player named: 'Player 1'.
+	player2 := Player named: 'Player 2'.
+	
+	board place: player1 at: 4.
+	board place: player2 at: 1.
+	
+	turnOrder := TurnOrder withPlayers: { player1 . player2 }.
+	aDie := MockedSequencedDie withSequence: #(3 1).
+	
+	game := Game 
+		withBoard: board 
+		turnOrder: turnOrder 
+		dice: aDie
+		requiredLaps: 3.
+	
+	game playTurn.
+	game playTurn.
+	
+	self assert: (game lapsOf: player1) equals: 1.
+	self assert: (game lapsOf: player2) equals: 0.
+]
+
+{ #category : 'tests - laps' }
+GameTest >> testGameCannotKnowTheLapOfAPlayerOutsideTheGame [
+
+	| board player outsider game turnOrder die |
+	
+	board := Board withAmountOfSquares: 5.
+	player := Player named: 'Player 1'.
+	outsider := Player named: 'Player 2'.
+	
+	board place: player at: 1.
+	
+	turnOrder := TurnOrder withPlayers: { player }.
+	die := MockedDie withSides: 2.
+	
+	game := Game 
+		withBoard: board 
+		turnOrder: turnOrder 
+		dice: die
+		requiredLaps: 1.
+	
+	self
+		should: [ game lapsOf: outsider ]
+		raise: Error
+		withMessageText: 'The player is not in the game'.
+]
+
+{ #category : 'tests - ranking' }
+GameTest >> testRankingOrdersPlayersByLapsAndThenBySquare [
+
+	| board player1 player2 player3 game turnOrder die |
+	
+	board := Board withAmountOfSquares: 10.
+	player1 := Player named: 'Player 1'.
+	player2 := Player named: 'Player 2'.
+	player3 := Player named: 'Player 3'.
+	
+	board place: player1 at: 2.
+	board place: player2 at: 8.
+	board place: player3 at: 5.
+	player1 completeLap.
+	
+	turnOrder := TurnOrder withPlayers: { player3 . player2 . player1 }.
+	die := MockedDie withSides: 2.
+	
+	game := Game 
+		withBoard: board 
+		turnOrder: turnOrder 
+		dice: die
+		requiredLaps: 5.
+	
+	self assert: game ranking equals: { player1 . player2 . player3 }.
+	self assert: (game rankOf: player1) equals: 1.
+	self assert: (game rankOf: player2) equals: 2.
+	self assert: (game rankOf: player3) equals: 3.
+]
+
+{ #category : 'tests - ranking' }
+GameTest >> testRankingChangesWhenAPlayerOvertakesAnother [
+
+	| board player1 player2 game turnOrder aDie |
+	
+	board := Board withAmountOfSquares: 10.
+	player1 := Player named: 'Player 1'.
+	player2 := Player named: 'Player 2'.
+	
+	board place: player1 at: 1.
+	board place: player2 at: 3.
+	
+	turnOrder := TurnOrder withPlayers: { player1 . player2 }.
+	aDie := MockedSequencedDie withSequence: #(5).
+	
+	game := Game 
+		withBoard: board 
+		turnOrder: turnOrder 
+		dice: aDie
+		requiredLaps: 2.
+	
+	self assert: (game rankOf: player1) equals: 2.
+	
+	game playTurn.
+	
+	self assert: (game rankOf: player1) equals: 1.
+	self assert: (game rankOf: player2) equals: 2.
+]
+
 { #category : 'tests - moving players' }
 GameTest >> testPlayerCompletesALapWhenPassingLastSquare [
 

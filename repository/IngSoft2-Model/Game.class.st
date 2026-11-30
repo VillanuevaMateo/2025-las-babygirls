@@ -29,6 +29,13 @@ Game >> applyCombatLossTo: aPlayer [
 	board place: aPlayer at: 1.
 ]
 
+{ #category : 'validation' }
+Game >> assertIsInGame: aPlayer [
+
+	(self players includes: aPlayer) ifFalse: [
+		Error signal: 'The player is not in the game' ]
+]
+
 { #category : 'accessing' }
 Game >> checkWinner: aPlayer [
 
@@ -62,6 +69,13 @@ Game >> initializeWithBoard: aBoard turnOrder: aTurnOrder dice: aDice requiredLa
 Game >> isWinningPlayer: aPlayer [
 
 	^ aPlayer laps >= requiredLaps
+]
+
+{ #category : 'accessing' }
+Game >> lapsOf: aPlayer [
+
+	self assertIsInGame: aPlayer.
+	^ aPlayer laps
 ]
 
 { #category : 'moving players' }
@@ -160,9 +174,25 @@ Game >> players [
 { #category : 'accessing' }
 Game >> positionOf: aPlayer [
 
-	(self players includes: aPlayer) ifFalse: [
-		Error signal: 'The player is not in the game' ].
+	self assertIsInGame: aPlayer.
 	^ board indexOfPlayer: aPlayer
+]
+
+{ #category : 'ranking' }
+Game >> rankOf: aPlayer [
+
+	self assertIsInGame: aPlayer.
+	^ self ranking indexOf: aPlayer
+]
+
+{ #category : 'ranking' }
+Game >> ranking [
+
+	^ (self players asSortedCollection: [ :aPlayer :anotherPlayer |
+		aPlayer laps > anotherPlayer laps or: [
+			aPlayer laps = anotherPlayer laps and: [
+				(self positionOf: aPlayer) >= (self positionOf: anotherPlayer) ] ] ])
+		asArray
 ]
 
 { #category : 'combats' }
