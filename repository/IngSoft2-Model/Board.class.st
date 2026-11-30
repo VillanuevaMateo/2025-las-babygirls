@@ -5,11 +5,12 @@ Class {
 	#name : 'Board',
 	#superclass : 'Object',
 	#instVars : [
-		'squares'
+		'squares',
+		'totalParsecs'
 	],
-	#category : 'IngSoft2-Model-Board',
+	#category : 'IngSoft2-Model-Game',
 	#package : 'IngSoft2-Model',
-	#tag : 'Board'
+	#tag : 'Game'
 }
 
 { #category : 'instance creation' }
@@ -18,68 +19,103 @@ Board class >> withAmountOfSquares: numberOfSquares [
 	^ self new initializeWithAmountOfSquares: numberOfSquares
 ]
 
+{ #category : 'instance creation' }
+Board class >> withAmountOfSquares: amount using: aDistribution [
+	^ self withSquares: (aDistribution generateSquares: amount)
+]
+
+{ #category : 'instance creation' }
+Board class >> withSquares: squares [
+
+	^ self withSquares: squares length: (Distance parsecs: squares size * 2)
+]
+
+{ #category : 'instance creation' }
+Board class >> withSquares: squares length: aDistance [
+
+	^ self new initializeWithSquares: squares length: aDistance
+]
+
+{ #category : 'accessing' }
+Board >> indexOf: aSquare [
+	^ squares indexOf: aSquare
+]
+
+{ #category : 'accessing' }
+Board >> indexOfPlayer: aPlayer [
+	^ self indexOf: aPlayer currentSquare
+]
+
 { #category : 'initialization' }
 Board >> initializeWithAmountOfSquares: numberOfSquares [
 
 	squares := OrderedCollection new.
-	
 	1 to: numberOfSquares do: [ :anIndex |
 		squares add: Square new
 	].
+	totalParsecs := squares size * 2.
+	
 ]
 
-{ #category : 'accessing' }
-Board >> isLastSquare: aSquare [
+{ #category : 'initialization' }
+Board >> initializeWithSquares: initialSquares length: aDistance [
 
-	^ aSquare = squares last
+	squares := initialSquares.
+	totalParsecs := aDistance asParsecs.
 ]
 
 { #category : 'behavior' }
-Board >> move: aPlayer forward: steps [
+Board >> movePlayer: aPlayer by: steps [
 
-	| currentIndex newIndex size laps |
+	| currentIndex size rawIndex laps newIndex |
 
-	currentIndex := squares indexOf: aPlayer currentSquare.
+	currentIndex := self indexOfPlayer: aPlayer.
 	size := squares size.
 
-	newIndex := currentIndex + steps.
+	rawIndex := currentIndex + steps.
 
-	laps := (newIndex - 1) // size.
+	laps := (rawIndex - 1) // size.
+
 	laps > 0 ifTrue: [
 		laps timesRepeat: [ aPlayer completeLap ].
 	].
 
-	newIndex := ((newIndex - 1) \\ size) + 1.
+	laps < 0 ifTrue: [
+		(laps abs) timesRepeat: [ aPlayer undoLap ].
+	].
+
+	newIndex := ((rawIndex - 1) \\ size) + 1.
 
 	self place: aPlayer at: newIndex.
 ]
 
-{ #category : 'behavior' }
-Board >> move: aPlayer using: aDie [
-
-	self move: aPlayer forward: aDie roll.
-]
-
 { #category : 'accessing' }
-Board >> place: aPlayer at: aPosition [
-
-	| targetSquare currentSquare |
-	
-	targetSquare := self squareAt: aPosition.
-	currentSquare := aPlayer currentSquare.
-	
-	currentSquare ifNotNil: [
-		currentSquare removePlayer: aPlayer
+Board >> parsecsPerSquare [
+	(totalParsecs \\ squares size) ~= 0 ifTrue: [
+		self error: 'Parsecs not evenly divisible'
 	].
-	
-	targetSquare addPlayer: aPlayer.
-	aPlayer moveTo: targetSquare.
+	^ totalParsecs // squares size
 ]
 
 { #category : 'behavior' }
-Board >> playTurnFor: aPlayer using: aDie [
+Board >> place: aPlayer at: anIndex [
 
-	self move: aPlayer using: aDie.
+	| newSquare oldSquare |
+
+	newSquare := self squareAt: anIndex.
+	oldSquare := aPlayer currentSquare.
+
+	oldSquare ifNotNil: [
+		oldSquare removePlayer: aPlayer
+	].
+
+	newSquare addPlayer: aPlayer.
+	aPlayer moveTo: newSquare.
+]
+
+{ #category : 'behavior' }
+Board >> place: aPlayer atSquare: aSquare [
+	self place: aPlayer at: (self indexOf: aSquare)
 ]
 
 { #category : 'accessing' }
@@ -92,4 +128,14 @@ Board >> size [
 Board >> squareAt: aPosition [
 
 	^ squares at: aPosition
+]
+
+{ #category : 'accessing' }
+Board >> squares [
+^ squares 
+]
+
+{ #category : 'accessing' }
+Board >> stepsForParsecs: parsecs [
+	^ parsecs // self parsecsPerSquare
 ]

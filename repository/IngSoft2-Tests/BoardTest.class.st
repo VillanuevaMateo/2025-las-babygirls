@@ -29,6 +29,41 @@ BoardTest >> testBoardKnowsItsSize [
 	self assert: (aBoard size) equals: 7.
 ]
 
+{ #category : 'tests - parsecs' }
+BoardTest >> testBoardLengthCanBeExpressedInLightYears [
+
+	| aBoard |
+
+	aBoard := Board
+		withSquares: { Square new. Square new. Square new. Square new. Square new }
+		length: (Distance lightYears: 60).
+
+	"60 años luz = 20 parsecs → 4 parsecs por casillero"
+	self assert: (aBoard stepsForParsecs: 8) equals: 2.
+]
+
+{ #category : 'tests - parsecs' }
+BoardTest >> testBoardLengthCanBeExpressedInParsecs [
+
+	| aBoard |
+
+	aBoard := Board
+		withSquares: { Square new. Square new. Square new. Square new. Square new }
+		length: (Distance parsecs: 15).
+
+	self assert: (aBoard stepsForParsecs: 9) equals: 3.
+]
+
+{ #category : 'tests - parsecs' }
+BoardTest >> testBoardWithAmountOfSquaresKnowsTheStepsForParsecs [
+
+	| aBoard |
+
+	aBoard := Board withAmountOfSquares: 5.
+
+	self assert: (aBoard stepsForParsecs: 4) equals: 2.
+]
+
 { #category : 'tests - initialization' }
 BoardTest >> testCreateBoardWithSquares [
 
@@ -45,11 +80,11 @@ BoardTest >> testMovePlayerForward [
 
 	| aBoard aPlayer |
 	
-	aBoard := Board withAmountOfSquares: 5.
+	aBoard := Board withAmountOfSquares: 5 .
 	aPlayer := Player named: 'Player 1'.
 	
 	aBoard place: aPlayer at: 1.
-	aBoard move: aPlayer forward: 3.
+	aBoard movePlayer: aPlayer by: 3.
 	
 	self assert: aPlayer currentSquare equals: (aBoard squareAt: 4).
 ]
@@ -59,14 +94,21 @@ BoardTest >> testMovePlayerUsingDie [
 
 	| aBoard aPlayer aDie |
 	
-	aBoard := Board withAmountOfSquares: 5.
+	aBoard := Board withAmountOfSquares: 5 .
 	aPlayer := Player named: 'Player 1'.
 	aDie := MockedDie withSides: 3.
 	
 	aBoard place: aPlayer at: 1.
-	aBoard move: aPlayer forward: (aDie roll).
+	aBoard movePlayer: aPlayer by: (aDie roll).
 	
 	self assert: aPlayer currentSquare equals: (aBoard squareAt: 4).
+]
+
+{ #category : 'tests - parsecs' }
+BoardTest >> testOneParsecIsThreeLightYears [
+
+	self assert: (Distance lightYears: 3) asParsecs equals: 1.
+	self assert: (Distance parsecs: 2) asParsecs equals: 2.
 ]
 
 { #category : 'tests - player position' }
@@ -101,22 +143,6 @@ BoardTest >> testPlacingPlayerUpdatesBothSides [
 	
 	self assert: aPlayer currentSquare equals: aSquare.
 	self assert: (aSquare hasPlayer: aPlayer).
-]
-
-{ #category : 'tests - moving players' }
-BoardTest >> testPlayTurnMovesPlayerUsingDie [
-
-	| aBoard aPlayer aDie |
-	
-	aBoard := Board withAmountOfSquares: 5.
-	aPlayer := Player named: 'Player 1'.
-	aDie := MockedDie withSides: 3. "roll = 3"
-	
-	aBoard place: aPlayer at: 1.
-	
-	aBoard playTurnFor: aPlayer using: aDie.
-	
-	self assert: aPlayer currentSquare equals: (aBoard squareAt: 4).
 ]
 
 { #category : 'tests - moving players' }

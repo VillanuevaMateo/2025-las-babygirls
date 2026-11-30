@@ -24,6 +24,21 @@ Square >> amountOfPlayersInSquare [
 	^ players size
 ]
 
+{ #category : 'behavior' }
+Square >> applyEffectTo: aPlayer in: aBoard [
+	^nil.
+]
+
+{ #category : 'behavior' }
+Square >> applyReversedEffectTo: aPlayer in: aGame [
+	^ self applyEffectTo: aPlayer in: aGame
+]
+
+{ #category : 'testing' }
+Square >> hasEffect [
+	^ false
+]
+
 { #category : 'getter' }
 Square >> hasPlayer: aPlayer [
 
@@ -36,6 +51,16 @@ Square >> initialize [
 	super initialize.
 	
 	players := OrderedCollection new.
+]
+
+{ #category : 'testing' }
+Square >> isLinkedTo: aSquare [
+	^ false
+]
+
+{ #category : 'getter' }
+Square >> players [
+	^ players copy
 ]
 
 { #category : 'removing' }
