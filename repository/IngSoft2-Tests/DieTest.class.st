@@ -27,6 +27,17 @@ DieTest >> testWhenADiceRollsTheValueIsCorrect [
 ]
 
 { #category : 'tests' }
+DieTest >> testWhenADieRollsTheValueIsBetweenOneAndItsSides [
+
+	| aDie aRoll |
+	aDie := Die withSides: 6.
+
+	100 timesRepeat: [
+		aRoll := aDie roll.
+		self assert: (aRoll between: 1 and: 6) ].
+]
+
+{ #category : 'tests' }
 DieTest >> testWhenDiceSidesNegativeThenFail [
 
 	| aDie |
