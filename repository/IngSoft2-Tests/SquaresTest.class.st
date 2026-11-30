@@ -260,6 +260,24 @@ SquaresTest >> testCreateSquare [
 
 ]
 
+{ #category : 'tests - squares creation' }
+SquaresTest >> testDistributionCreatesMoonWalksAndHyperJumpsWithParameters [
+
+	| board moonWalks hyperJumps |
+
+	board := Board withAmountOfSquares: 200 using: SquareDistribution new.
+
+	moonWalks := board squares select: [ :each |
+		each isKindOf: MoonWalkSquare
+	].
+	hyperJumps := board squares select: [ :each |
+		each isKindOf: HyperJumpSquare
+	].
+
+	self assert: (moonWalks allSatisfy: [ :each | each steps between: 1 and: 5 ]).
+	self assert: (hyperJumps allSatisfy: [ :each | each parsecValues notEmpty ]).
+]
+
 { #category : 'tests - special squares - hyperJump' }
 SquaresTest >> testHyperJumpConsumesValuesInOrder [
 
@@ -290,6 +308,45 @@ SquaresTest >> testHyperJumpConsumesValuesInOrder [
 	board place: player at: 2.
 	game resolveLandingOf: player. "usa 4 → 2 casilleros"
 	self assert: (board indexOfPlayer: player) equals: 4.
+]
+
+{ #category : 'tests - special squares - hyperJump' }
+SquaresTest >> testHyperJumpGivesParsecsFromHighestToLowest [
+
+	| game board player turnOrder die hyperJump |
+
+	die := MockedDie withSides: 2.
+
+	hyperJump := HyperJumpSquare withParsecValues: #(2 6 4).
+
+	board := Board 
+		withSquares: { Square new. hyperJump. Square new. Square new. Square new. Square new }.
+
+	player := Player named: 'P1'.
+
+	turnOrder := TurnOrder withPlayers: { player }.
+
+	game := Game 
+		withBoard: board 
+		turnOrder: turnOrder 
+		dice: die 
+		requiredLaps: 5.
+
+	board place: player at: 2.
+	game resolveLandingOf: player. "usa 6 → 3 casilleros"
+	self assert: (board indexOfPlayer: player) equals: 5.
+
+	board place: player at: 2.
+	game resolveLandingOf: player. "usa 4 → 2 casilleros"
+	self assert: (board indexOfPlayer: player) equals: 4.
+
+	board place: player at: 2.
+	game resolveLandingOf: player. "usa 2 → 1 casillero"
+	self assert: (board indexOfPlayer: player) equals: 3.
+
+	board place: player at: 2.
+	game resolveLandingOf: player. "se resetea, usa 6 → 3 casilleros"
+	self assert: (board indexOfPlayer: player) equals: 5.
 ]
 
 { #category : 'tests - special squares - hyperJump' }
@@ -326,6 +383,15 @@ SquaresTest >> testHyperJumpMovesPlayerUsingParsecs [
 
 	"8 parsecs = 4 casilleros"
 	self assert: (board indexOfPlayer: player) equals: 1.
+]
+
+{ #category : 'tests - special squares - hyperJump' }
+SquaresTest >> testHyperJumpMustHaveParsecValues [
+
+	self
+		should: [ HyperJumpSquare withParsecValues: #() ]
+		raise: Error
+		withMessageText: 'The hyper jump must have at least one parsec value'.
 ]
 
 { #category : 'tests -special squares - hyperSpaceJump' }
@@ -456,6 +522,15 @@ SquaresTest >> testMoonWalkMovesAllOtherPlayersBackwards [
 	self assert: (board indexOfPlayer: player2) equals: 5.
 	self assert: (player2 laps) equals: -1.
 	self assert: (board indexOfPlayer: player3) equals: 1.
+]
+
+{ #category : 'tests -special squares - moonWalk' }
+SquaresTest >> testMoonWalkStepsMustBePositive [
+
+	self
+		should: [ MoonWalkSquare withSteps: 0 ]
+		raise: Error
+		withMessageText: 'The moon walk steps must be at least 1'.
 ]
 
 { #category : 'tests -special squares - wormHole' }

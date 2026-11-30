@@ -9,17 +9,6 @@ Class {
 	#tag : 'Game'
 }
 
-{ #category : 'accessing' }
-Card class >> random [
-
-	| cardTypes |
-	cardTypes := {
-		InstantCard.
-		PermanentCard
-	}.
-	^(cardTypes atRandom) new.
-]
-
 { #category : 'behavior' }
 Card >> applyTo: aGame playedBy: aPlayer [ 
 	^ self

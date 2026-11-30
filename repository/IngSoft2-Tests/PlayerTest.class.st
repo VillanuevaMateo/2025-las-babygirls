@@ -16,6 +16,21 @@ PlayerTest >> testCreatePlayerWithName [
 	self assert: aPlayer name equals: 'Player 1'.
 ]
 
+{ #category : 'tests - shields' }
+PlayerTest >> testPlayerCannotHaveLessThanZeroShields [
+	| player |
+
+	player := Player named: 'P1'.
+
+	player loseShield.
+	player loseShield.
+	player loseShield.
+	player loseShield.
+
+	self assert: player shields equals: 0.
+	self assert: player skippedTurns equals: 2.
+]
+
 { #category : 'tests - properties' }
 PlayerTest >> testPlayerKnowsItsCurrentSquare [
 
@@ -49,6 +64,41 @@ PlayerTest >> testPlayerNameCannotBeEmpty [
 	self should: [ Player named: '' ] raise: Error.
 ]
 
+{ #category : 'tests - cards' }
+PlayerTest >> testPlayerReceivesACard [
+
+	| player card |
+
+	player := Player named: 'Player1'.
+	card := InstantCard new.
+
+	player receiveCard: card.
+
+	self assert: player cards size equals: 1.
+	self assert: (player cards includes: card).
+]
+
+{ #category : 'tests - shields' }
+PlayerTest >> testPlayerRecoversShieldsWhenPenaltyEnds [
+	| player |
+
+	player := Player named: 'P1'.
+
+	player loseShield.
+	player loseShield.
+	player loseShield.
+
+	player skipTurn.
+
+	self assert: player shields equals: 0.
+	self assert: player skippedTurns equals: 1.
+
+	player skipTurn.
+
+	self assert: player shields equals: 3.
+	self assert: player hasTurnsToSkip not.
+]
+
 { #category : 'tests - shields' }
 PlayerTest >> testPlayerRestsInsteadOfMoving [
 
@@ -73,17 +123,8 @@ PlayerTest >> testPlayerRestsInsteadOfMoving [
 		requiredLaps: 1.
 		
 	game playTurn.
+	game playTurn.
 
 	self assert: player shields equals: 3.
 	self assert: (board indexOfPlayer: player) equals: 3.
-]
-
-{ #category : 'tests - initialization' }
-PlayerTest >> testPlayerStartsWithTwoCards [
-
-	| player |
-
-	player := Player named: 'Player1'.
-
-	self assert: player cards size equals: 2.
 ]

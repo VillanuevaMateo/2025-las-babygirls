@@ -83,6 +83,158 @@ CombatTest >> testCombatTieAllLowestLose [
 ]
 
 { #category : 'tests - combat' }
+CombatTest >> testEffectDoesNotChainButPlayerFightsInTheNewSquare [
+
+	| game board player1 player2 turnOrder die |
+
+	die := MockedSequencedDie withSequence: #(1 5 2). "player1 pierde"
+
+	board := Board withSquares: {
+		Square new.
+		HyperSpaceJumpSquare new.
+		Square new.
+		Square new.
+		Square new.
+		BlackHoleSquare new.
+		Square new.
+		Square new
+	}.
+
+	player1 := Player named: 'P1'.
+	player2 := Player named: 'P2'.
+
+	turnOrder := TurnOrder withPlayers: { player1. player2 }.
+
+	game := Game 
+		withBoard: board 
+		turnOrder: turnOrder 
+		dice: die 
+		requiredLaps: 5.
+
+	board place: player1 at: 1.
+	board place: player2 at: 6.
+
+	game performMoveFor: player1. "salta 4 y cae en el BlackHole con player2"
+
+	self assert: (board indexOfPlayer: player2) equals: 6.
+	self assert: player2 shields equals: 3.
+	self assert: (board indexOfPlayer: player1) equals: 1.
+	self assert: player1 shields equals: 1.
+]
+
+{ #category : 'tests - combat' }
+CombatTest >> testNoCombatWhenTheEffectLeavesThePlayerInTheSameSquare [
+
+	| game board player1 player2 turnOrder die |
+
+	die := MockedSequencedDie withSequence: #(1 2 5).
+
+	board := Board withSquares: {
+		Square new.
+		HyperJumpSquare withParsecValues: #(1).
+		Square new
+	}.
+
+	player1 := Player named: 'P1'.
+	player2 := Player named: 'P2'.
+
+	turnOrder := TurnOrder withPlayers: { player1. player2 }.
+
+	game := Game 
+		withBoard: board 
+		turnOrder: turnOrder 
+		dice: die 
+		requiredLaps: 5.
+
+	board place: player1 at: 1.
+	board place: player2 at: 2.
+
+	game performMoveFor: player1. "1 parsec no alcanza para avanzar un casillero"
+
+	self assert: (board indexOfPlayer: player1) equals: 2.
+	self assert: (board indexOfPlayer: player2) equals: 2.
+	self assert: player1 shields equals: 3.
+	self assert: player2 shields equals: 3.
+]
+
+{ #category : 'tests - combat' }
+CombatTest >> testPlayerMovedByAnEffectFightsWithThePlayerInTheNewSquare [
+
+	| game board player1 player2 turnOrder die wormHoleY wormHoleZ |
+
+	die := MockedSequencedDie withSequence: #(1 2 5). "player2 pierde"
+
+	wormHoleY := WormHoleSquare new.
+	wormHoleZ := WormHoleSquare new.
+	wormHoleY pairWith: wormHoleZ.
+
+	board := Board withSquares: {
+		Square new.
+		wormHoleY.
+		Square new.
+		Square new.
+		wormHoleZ
+	}.
+
+	player1 := Player named: 'P1'.
+	player2 := Player named: 'P2'.
+
+	turnOrder := TurnOrder withPlayers: { player1. player2 }.
+
+	game := Game 
+		withBoard: board 
+		turnOrder: turnOrder 
+		dice: die 
+		requiredLaps: 5.
+
+	board place: player1 at: 1.
+	board place: player2 at: 5.
+
+	game performMoveFor: player1. "cae en el agujero y aparece con player2"
+
+	self assert: (board indexOfPlayer: player1) equals: 5.
+	self assert: player1 shields equals: 3.
+	self assert: (board indexOfPlayer: player2) equals: 1.
+	self assert: player2 shields equals: 2.
+]
+
+{ #category : 'tests - combat' }
+CombatTest >> testPlayerWithoutShieldsLosesTwoTurnsAfterLosingABattle [
+
+	| game board player1 player2 turnOrder die |
+
+	die := MockedSequencedDie withSequence: #(2 5). "player1 pierde"
+
+	board := Board withSquares: {
+		Square new.
+		Square new.
+		Square new
+	}.
+
+	player1 := Player named: 'P1'.
+	player2 := Player named: 'P2'.
+	player1 loseShield.
+	player1 loseShield.
+
+	turnOrder := TurnOrder withPlayers: { player1. player2 }.
+
+	game := Game 
+		withBoard: board 
+		turnOrder: turnOrder 
+		dice: die 
+		requiredLaps: 5.
+
+	board place: player1 at: 1.
+	board place: player2 at: 3.
+
+	game performMoveFor: player1.
+
+	self assert: player1 shields equals: 0.
+	self assert: player1 skippedTurns equals: 2.
+	self assert: (board indexOfPlayer: player1) equals: 1.
+]
+
+{ #category : 'tests - combat' }
 CombatTest >> testPlayersFightWhenLandingOnSameSquare [
 
 	| game board player1 player2 turnOrder die |
@@ -114,4 +266,40 @@ CombatTest >> testPlayersFightWhenLandingOnSameSquare [
 	self assert: player1 shields equals: 2.
 	self assert: (board indexOfPlayer: player2 ) equals: 3.
 	self assert: (board indexOfPlayer: player1 ) equals: 1.
+]
+
+{ #category : 'tests - combat' }
+CombatTest >> testSpecialSquareEffectDoesNotChain [
+
+	| game board player turnOrder die |
+
+	die := MockedSequencedDie withSequence: #(1).
+
+	board := Board withSquares: {
+		Square new.
+		HyperSpaceJumpSquare new.
+		Square new.
+		Square new.
+		Square new.
+		BlackHoleSquare new.
+		Square new.
+		Square new
+	}.
+
+	player := Player named: 'P1'.
+
+	turnOrder := TurnOrder withPlayers: { player }.
+
+	game := Game 
+		withBoard: board 
+		turnOrder: turnOrder 
+		dice: die 
+		requiredLaps: 5.
+
+	board place: player at: 1.
+
+	game performMoveFor: player. "salta 4 y cae en el BlackHole, que no se aplica"
+
+	self assert: (board indexOfPlayer: player) equals: 6.
+	self assert: player shields equals: 2.
 ]

@@ -8,6 +8,8 @@ Class {
 		'board',
 		'turnOrder',
 		'dice',
+		'deck',
+		'activeCards',
 		'winner',
 		'requiredLaps'
 	],
@@ -17,9 +19,27 @@ Class {
 }
 
 { #category : 'initialization' }
+Game class >> withBoard: aBoard turnOrder: aTurnOrder dice: aDice deck: aDeck requiredLaps: aNumber [
+
+	^self new initializeWithBoard: aBoard turnOrder: aTurnOrder dice: aDice deck: aDeck requiredLaps: aNumber.
+]
+
+{ #category : 'initialization' }
 Game class >> withBoard: aBoard turnOrder: aTurnOrder dice: aDice requiredLaps: aNumber [
 
-	^self new initializeWithBoard: aBoard turnOrder: aTurnOrder dice: aDice requiredLaps: aNumber.
+	^self withBoard: aBoard turnOrder: aTurnOrder dice: aDice deck: Deck standard requiredLaps: aNumber.
+]
+
+{ #category : 'cards' }
+Game >> activate: aCard [
+
+	activeCards add: aCard.
+]
+
+{ #category : 'cards' }
+Game >> activeCards [
+
+	^ activeCards copy
 ]
 
 { #category : 'combats' }
@@ -50,6 +70,14 @@ Game >> currentPlayer [
 	^ turnOrder currentPlayer
 ]
 
+{ #category : 'cards' }
+Game >> dealInitialCards [
+
+	self players do: [ :each |
+		2 timesRepeat: [ each receiveCard: deck draw ]
+	].
+]
+
 { #category : 'accessing' }
 Game >> hasWinner [
 
@@ -57,12 +85,16 @@ Game >> hasWinner [
 ]
 
 { #category : 'initialization' }
-Game >> initializeWithBoard: aBoard turnOrder: aTurnOrder dice: aDice requiredLaps: laps [
+Game >> initializeWithBoard: aBoard turnOrder: aTurnOrder dice: aDice deck: aDeck requiredLaps: laps [
 
 	board := aBoard.
 	turnOrder := aTurnOrder.
 	dice := aDice.
+	deck := aDeck.
 	requiredLaps := laps.
+	activeCards := OrderedCollection new.
+	
+	self dealInitialCards.
 ]
 
 { #category : 'accessing' }
@@ -96,13 +128,19 @@ Game >> movePlayerByDieRoll: aPlayer [
 { #category : 'moving players' }
 Game >> performMoveFor: aPlayer [
 
-	| steps |
+	| steps landingSquare |
 
 	steps := dice roll.
 
 	board movePlayer: aPlayer by: steps.
 
+	landingSquare := aPlayer currentSquare.
 	self resolveLandingOf: aPlayer.
+
+	"si el efecto deja a la nave en el mismo casillero, no se batalla"
+	(landingSquare hasEffect and: [ aPlayer currentSquare = landingSquare ])
+		ifTrue: [ ^ self ].
+
 	self resolveCombatFor: aPlayer.
 ]
 

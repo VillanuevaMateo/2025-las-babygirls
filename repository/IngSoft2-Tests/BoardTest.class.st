@@ -29,6 +29,16 @@ BoardTest >> testBoardKnowsItsSize [
 	self assert: (aBoard size) equals: 7.
 ]
 
+{ #category : 'tests - parsecs' }
+BoardTest >> testBoardWithAmountOfSquaresKnowsTheStepsForParsecs [
+
+	| aBoard |
+
+	aBoard := Board withAmountOfSquares: 5.
+
+	self assert: (aBoard stepsForParsecs: 4) equals: 2.
+]
+
 { #category : 'tests - initialization' }
 BoardTest >> testCreateBoardWithSquares [
 

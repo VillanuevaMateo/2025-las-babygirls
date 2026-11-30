@@ -1,6 +1,7 @@
 "
-BlackHole.
-○ Move the ship back 4 spaces.
+HyperJump.
+○ Move the ship M parsecs forward.
+○ Each time a ship lands here it uses the next value of the list, always from highest to lowest. When all values are used, the list resets.
 "
 Class {
 	#name : 'HyperJumpSquare',
@@ -16,6 +17,9 @@ Class {
 
 { #category : 'initialization' }
 HyperJumpSquare class >> withParsecValues: aCollection [
+
+	aCollection isEmpty ifTrue: [
+		Error signal: 'The hyper jump must have at least one parsec value' ].
 	^ self new initializeWithParsecValues: aCollection
 ]
 
@@ -31,9 +35,14 @@ HyperJumpSquare >> applyEffectTo: aPlayer in: aGame [
 	aGame movePlayer: aPlayer by: steps
 ]
 
+{ #category : 'testing' }
+HyperJumpSquare >> hasEffect [
+	^ true
+]
+
 { #category : 'initialization' }
 HyperJumpSquare >> initializeWithParsecValues: aCollection [
-	parsecValues := aCollection.
+	parsecValues := aCollection asSortedCollection: [ :a :b | a >= b ].
 	currentIndex := 1.
 ]
 
@@ -50,4 +59,9 @@ HyperJumpSquare >> nextParsecValue [
 	].
 
 	^ value
+]
+
+{ #category : 'accessing' }
+HyperJumpSquare >> parsecValues [
+	^ parsecValues
 ]

@@ -29,6 +29,11 @@ Square >> applyEffectTo: aPlayer in: aBoard [
 	^nil.
 ]
 
+{ #category : 'testing' }
+Square >> hasEffect [
+	^ false
+]
+
 { #category : 'getter' }
 Square >> hasPlayer: aPlayer [
 

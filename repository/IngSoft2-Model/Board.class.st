@@ -44,10 +44,10 @@ Board >> indexOfPlayer: aPlayer [
 Board >> initializeWithAmountOfSquares: numberOfSquares [
 
 	squares := OrderedCollection new.
-	totalParsecs := squares size * 2.
 	1 to: numberOfSquares do: [ :anIndex |
 		squares add: Square new
 	].
+	totalParsecs := squares size * 2.
 	
 ]
 

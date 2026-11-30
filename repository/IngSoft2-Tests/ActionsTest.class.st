@@ -91,6 +91,6 @@ ActionsTest >> testSkippedTurnIgnoresChosenAction [
 
 	game playTurnWith: action.
 
-	self assert: player shields equals: 3.
+	self assert: player shields equals: 0.
 	self assert: player skippedTurns equals: 1.
 ]

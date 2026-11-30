@@ -18,6 +18,11 @@ WormHoleSquare >> applyEffectTo: aPlayer in: aGame [
 	aGame place: aPlayer atSquare: pairedSquare.
 ]
 
+{ #category : 'testing' }
+WormHoleSquare >> hasEffect [
+	^ true
+]
+
 { #category : 'setting holes' }
 WormHoleSquare >> pairWith: anotherWormHole [
 	pairedSquare := anotherWormHole.

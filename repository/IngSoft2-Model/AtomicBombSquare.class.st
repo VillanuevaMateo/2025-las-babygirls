@@ -22,3 +22,8 @@ AtomicBombSquare >> applyEffectTo: aPlayer in: aGame [
 		each loseShield 
 	].
 ]
+
+{ #category : 'testing' }
+AtomicBombSquare >> hasEffect [
+	^ true
+]

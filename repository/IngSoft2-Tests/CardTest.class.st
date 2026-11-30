@@ -17,6 +17,82 @@ CardTest >> should: anErrorBlock raise: anErrorClass withMessageText: errorMessa
 				errorMessage ]
 ]
 
+{ #category : 'tests - deck' }
+CardTest >> testDeckDrawsCardsUniformlyAmongItsCardTypes [
+
+	| aDeck cards instantCards |
+
+	aDeck := Deck withCardTypes: { InstantCard. PermanentCard }.
+
+	cards := (1 to: 1000) collect: [ :each | aDeck draw ].
+	instantCards := cards count: [ :each | each isKindOf: InstantCard ].
+
+	self assert: (cards allSatisfy: [ :each |
+		(each isKindOf: InstantCard) or: [ each isKindOf: PermanentCard ] ]).
+	self assert: (instantCards between: 400 and: 600).
+]
+
+{ #category : 'tests - deck' }
+CardTest >> testDeckMustHaveCardTypes [
+
+	self
+		should: [ Deck withCardTypes: {  } ]
+		raise: Error
+		withMessageText: 'The deck must have at least one card type'.
+]
+
+{ #category : 'tests' }
+CardTest >> testPlayedInstantCardIsDiscarded [
+
+	| game board player turnOrder die card |
+
+	player := Player named: 'Player1'.
+	card := InstantCard new.
+
+	die := MockedDie withSides: 5.
+	board := Board withAmountOfSquares: 5.
+
+	turnOrder := TurnOrder withPlayers: { player }.
+
+	game := Game
+		withBoard: board
+		turnOrder: turnOrder
+		dice: die
+		deck: (MockedDeck withSequence: { card. InstantCard new })
+		requiredLaps: 1.
+
+	game player: player playsCard: card.
+
+	self deny: (player cards includes: card).
+	self deny: (game activeCards includes: card).
+]
+
+{ #category : 'tests' }
+CardTest >> testPlayedPermanentCardStaysInGame [
+
+	| game board player turnOrder die card |
+
+	player := Player named: 'Player1'.
+	card := PermanentCard new.
+
+	die := MockedDie withSides: 5.
+	board := Board withAmountOfSquares: 5.
+
+	turnOrder := TurnOrder withPlayers: { player }.
+
+	game := Game
+		withBoard: board
+		turnOrder: turnOrder
+		dice: die
+		deck: (MockedDeck withSequence: { card. InstantCard new })
+		requiredLaps: 1.
+
+	game player: player playsCard: card.
+
+	self deny: (player cards includes: card).
+	self assert: (game activeCards includes: card).
+]
+
 { #category : 'tests' }
 CardTest >> testPlayerCanPlayACard [
 
@@ -27,10 +103,6 @@ CardTest >> testPlayerCanPlayACard [
 
 	player := Player named: 'Player1'.
 	card := PermanentCard new.
-	player cards
-		removeAll;
-		add: card;
-		add: InstantCard new.
 
 	turnOrder := TurnOrder withPlayers: { player }.
 
@@ -38,6 +110,7 @@ CardTest >> testPlayerCanPlayACard [
 		withBoard: board
 		turnOrder: turnOrder
 		dice: die
+		deck: (MockedDeck withSequence: { card. InstantCard new })
 		requiredLaps: 5.
 
 	game player: player playsCard: card.
@@ -58,10 +131,6 @@ CardTest >> testPlayerCanPlayInstantCardOutsideItsTurn [
 	player2 := Player named: 'Player2'.
 
 	card := InstantCard new.
-	player2 cards
-		removeAll;
-		add: card;
-		add: PermanentCard new.
 
 	turnOrder := TurnOrder withPlayers: { player1. player2 }.
 
@@ -69,12 +138,101 @@ CardTest >> testPlayerCanPlayInstantCardOutsideItsTurn [
 		withBoard: board
 		turnOrder: turnOrder
 		dice: die
+		deck: (MockedDeck withSequence: { InstantCard new. InstantCard new. card. PermanentCard new })
 		requiredLaps: 5.
 
 	game player: player2 playsCard: card.
 
 	self assert: player2 cards size equals: 1.
 	self deny: (player2 cards includes: card).
+]
+
+{ #category : 'tests' }
+CardTest >> testPlayerCanPlayPermanentCardInItsTurn [
+
+	| game board player1 player2 turnOrder die card |
+
+	player1 := Player named: 'Player1'.
+	player2 := Player named: 'Player2'.
+	card := PermanentCard new.
+
+	die := MockedDie withSides: 2.
+	board := Board withAmountOfSquares: 5.
+
+	board place: player1 at: 1.
+	board place: player2 at: 1.
+	turnOrder := TurnOrder withPlayers: { player1. player2 }.
+
+	game := Game
+		withBoard: board
+		turnOrder: turnOrder
+		dice: die
+		deck: (MockedDeck withSequence: { InstantCard new. InstantCard new. card. InstantCard new })
+		requiredLaps: 1.
+
+	game playTurn. "juega player1, ahora es el turno de player2"
+
+	game player: player2 playsCard: card.
+
+	self deny: (player2 cards includes: card).
+	self assert: (game activeCards includes: card).
+]
+
+{ #category : 'tests' }
+CardTest >> testPlayerCannotPlayACardThatIsNotInItsHand [
+
+	| game board player turnOrder die card |
+
+	player := Player named: 'Player1'.
+	card := InstantCard new.
+
+	die := MockedDie withSides: 5.
+	board := Board withAmountOfSquares: 5.
+
+	turnOrder := TurnOrder withPlayers: { player }.
+
+	game := Game
+		withBoard: board
+		turnOrder: turnOrder
+		dice: die
+		deck: (MockedDeck withSequence: { InstantCard new })
+		requiredLaps: 1.
+
+	self
+		should: [ game player: player playsCard: card ]
+		raise: Error
+		withMessageText: 'Player does not own this card'.
+]
+
+{ #category : 'tests' }
+CardTest >> testPlayerCannotPlayInstantCardWhenGameFinished [
+
+	| game board player turnOrder die card |
+
+	player := Player named: 'Player1'.
+	card := InstantCard new.
+
+	die := MockedDie withSides: 5.
+	board := Board withAmountOfSquares: 5.
+
+	board place: player at: 1.
+	turnOrder := TurnOrder withPlayers: { player }.
+
+	game := Game
+		withBoard: board
+		turnOrder: turnOrder
+		dice: die
+		deck: (MockedDeck withSequence: { card. InstantCard new })
+		requiredLaps: 1.
+
+	game playTurn.
+	self assert: game hasWinner.
+
+	self
+		should: [ game player: player playsCard: card ]
+		raise: Error
+		withMessageText: 'Card cannot be played now'.
+	self assert: (player cards includes: card).
 ]
 
 { #category : 'tests' }
@@ -89,9 +247,6 @@ CardTest >> testPlayerCannotPlayPermanentCardOutsideItsTurn [
 	player2 := Player named: 'Player2'.
 
 	card := PermanentCard new.
-	player2 cards
-		removeAll;
-		add: card.
 
 	turnOrder := TurnOrder withPlayers: { player1. player2 }.
 
@@ -99,6 +254,7 @@ CardTest >> testPlayerCannotPlayPermanentCardOutsideItsTurn [
 		withBoard: board
 		turnOrder: turnOrder
 		dice: die
+		deck: (MockedDeck withSequence: { InstantCard new. InstantCard new. card. InstantCard new })
 		requiredLaps: 5.
 
 	self
@@ -106,5 +262,37 @@ CardTest >> testPlayerCannotPlayPermanentCardOutsideItsTurn [
 		raise: Error
 		withMessageText: 'Card cannot be played now'.
 
-	self assert: player2 cards size equals: 1.
+	self assert: player2 cards size equals: 2.
+	self assert: (player2 cards includes: card).
+]
+
+{ #category : 'tests' }
+CardTest >> testPlayerCannotPlayPermanentCardWhenGameFinished [
+
+	| game board player turnOrder die card |
+
+	player := Player named: 'Player1'.
+	card := PermanentCard new.
+
+	die := MockedDie withSides: 5.
+	board := Board withAmountOfSquares: 5.
+
+	board place: player at: 1.
+	turnOrder := TurnOrder withPlayers: { player }.
+
+	game := Game
+		withBoard: board
+		turnOrder: turnOrder
+		dice: die
+		deck: (MockedDeck withSequence: { card. InstantCard new })
+		requiredLaps: 1.
+
+	game playTurn.
+	self assert: game hasWinner.
+
+	self
+		should: [ game player: player playsCard: card ]
+		raise: Error
+		withMessageText: 'Card cannot be played now'.
+	self assert: (player cards includes: card).
 ]

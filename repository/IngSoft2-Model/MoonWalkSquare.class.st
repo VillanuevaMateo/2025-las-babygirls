@@ -17,6 +17,9 @@ Class {
 
 { #category : 'initialization' }
 MoonWalkSquare class >> withSteps: aNumber [
+
+	aNumber < 1 ifTrue: [
+		Error signal: 'The moon walk steps must be at least 1' ].
 	^ self new initializeWithSteps: aNumber
 ]
 
@@ -32,7 +35,17 @@ affectedPlayers do: [ :each |
 ].
 ]
 
+{ #category : 'testing' }
+MoonWalkSquare >> hasEffect [
+	^ true
+]
+
 { #category : 'initialization' }
 MoonWalkSquare >> initializeWithSteps: aNumber [
 	steps := aNumber
+]
+
+{ #category : 'accessing' }
+MoonWalkSquare >> steps [
+	^ steps
 ]

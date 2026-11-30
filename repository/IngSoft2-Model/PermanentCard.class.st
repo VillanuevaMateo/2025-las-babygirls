@@ -9,6 +9,12 @@ Class {
 	#tag : 'Game'
 }
 
+{ #category : 'behavior' }
+PermanentCard >> applyTo: aGame playedBy: aPlayer [
+
+	aGame activate: self.
+]
+
 { #category : 'validation' }
 PermanentCard >> canBePlayedBy: aPlayer in: aGame [
 

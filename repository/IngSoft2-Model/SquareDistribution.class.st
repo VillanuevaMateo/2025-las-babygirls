@@ -59,8 +59,8 @@ SquareDistribution >> randomSquare [
 	roll := Random new next. "0 to 1"
 
 	roll < 0.02 ifTrue: [ ^ AtomicBombSquare new ].
-	roll < 0.10 ifTrue: [ ^ HyperJumpSquare new ].
-	roll < 0.20 ifTrue: [ ^ MoonWalkSquare new ].
+	roll < 0.10 ifTrue: [ ^ HyperJumpSquare withParsecValues: #(8 4 2) ].
+	roll < 0.20 ifTrue: [ ^ MoonWalkSquare withSteps: (1 to: 5) atRandom ].
 	roll < 0.40 ifTrue: [ ^ HyperSpaceJumpSquare new ].
 	roll < 0.60 ifTrue: [ ^ BlackHoleSquare new ].
 

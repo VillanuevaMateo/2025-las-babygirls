@@ -25,7 +25,7 @@ Player class >> named: aName [
 { #category : 'accessing' }
 Player >> cards [
 
-	^ cards
+	^ cards copy
 ]
 
 { #category : 'change position' }
@@ -50,7 +50,6 @@ Player >> initializeNamed: aName [
 	currentSquare := nil.
 	name := aName.
 	cards := OrderedCollection new.
-	2 timesRepeat: [ cards add: Card random ].
 	laps := 0.
 	shields := 3.
 	skippedTurns := 0.
@@ -63,6 +62,8 @@ Player >> laps [
 
 { #category : 'shields' }
 Player >> loseShield [
+
+	shields = 0 ifTrue: [ ^ self ].
 
 	shields := shields - 1.
 	shields = 0 ifTrue: [
@@ -90,6 +91,12 @@ Player >> playCard: aCard [
 	cards remove: aCard.
 ]
 
+{ #category : 'cards' }
+Player >> receiveCard: aCard [
+
+	cards add: aCard.
+]
+
 { #category : 'rest' }
 Player >> rest [
 	shields := 3.
@@ -103,7 +110,9 @@ Player >> shields [
 { #category : 'rest' }
 Player >> skipTurn [
 	skippedTurns := skippedTurns - 1.
-	shields :=3.
+	skippedTurns = 0 ifTrue: [
+		shields := 3
+	].
 ]
 
 { #category : 'accessing' }

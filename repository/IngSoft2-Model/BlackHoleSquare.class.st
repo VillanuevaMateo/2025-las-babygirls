@@ -14,3 +14,8 @@ Class {
 BlackHoleSquare >> applyEffectTo: aPlayer in: aBoard [
 	aBoard movePlayer: aPlayer by: -4
 ]
+
+{ #category : 'testing' }
+BlackHoleSquare >> hasEffect [
+	^ true
+]

@@ -16,3 +16,8 @@ HyperSpaceJumpSquare >> applyEffectTo: aPlayer in: aBoard [
 	aBoard movePlayer: aPlayer by: 4.
 	aPlayer loseShield.
 ]
+
+{ #category : 'testing' }
+HyperSpaceJumpSquare >> hasEffect [
+	^ true
+]
