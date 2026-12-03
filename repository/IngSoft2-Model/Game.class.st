@@ -167,12 +167,6 @@ Game >> isMercenary: aPlayer [
 ]
 
 { #category : 'accessing' }
-Game >> isWinningPlayer: aPlayer [
-
-	^ aPlayer laps >= requiredLaps
-]
-
-{ #category : 'accessing' }
 Game >> lapsOf: aPlayer [
 
 	self assertIsInGame: aPlayer.
@@ -213,16 +207,6 @@ Game >> movePlayer: aPlayer throughReversedWormHoleFrom: aWormHole to: anotherWo
 
 	"del extremo de arriba se va al de abajo de la vuelta siguiente"
 	self movePlayer: aPlayer by: to - from + board size
-]
-
-{ #category : 'moving players' }
-Game >> movePlayerByDieRoll: aPlayer [
-
-	| steps |
-
-	steps := self rollFor: aPlayer.
-
-	self movePlayer: aPlayer by: steps.
 ]
 
 { #category : 'moving players' }
@@ -270,12 +254,6 @@ Game >> playNextTurnWith: anAction [
 Game >> playTurn [
 
 	self playTurnWith: MoveAction new.
-]
-
-{ #category : 'play turn' }
-Game >> playTurnFor: aPlayer using: aDie [
-
-	self movePlayer: aPlayer by: aDie roll.
 ]
 
 { #category : 'play turn' }
