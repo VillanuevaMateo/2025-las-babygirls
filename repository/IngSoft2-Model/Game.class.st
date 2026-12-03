@@ -9,8 +9,7 @@ Class {
 		'turnOrder',
 		'dice',
 		'deck',
-		'activeCards',
-		'lastPlayedCard',
+		'cardTable',
 		'lastLandedSquare',
 		'state',
 		'requiredLaps'
@@ -35,13 +34,13 @@ Game class >> withBoard: aBoard turnOrder: aTurnOrder dice: aDice requiredLaps: 
 { #category : 'cards' }
 Game >> activate: aCard [
 
-	activeCards add: aCard.
+	cardTable activate: aCard.
 ]
 
 { #category : 'cards' }
 Game >> activeCards [
 
-	^ activeCards copy
+	^ cardTable activeCards
 ]
 
 { #category : 'combats' }
@@ -50,7 +49,7 @@ Game >> applyCombatLossTo: aPlayer [
 	| protector |
 
 	"pierde el escudo la primera protectora que no este penalizada"
-	protector := (self protectorsOf: aPlayer)
+	protector := (cardTable protectorsOf: aPlayer)
 		detect: [ :each | each shields > 0 ]
 		ifNone: [ nil ].
 
@@ -62,7 +61,7 @@ Game >> applyCombatLossTo: aPlayer [
 
 	board place: aPlayer at: 1.
 
-	(self mercenariesOf: aPlayer) do: [ :each |
+	(cardTable mercenariesOf: aPlayer) do: [ :each |
 		each loseShield
 	].
 ]
@@ -76,8 +75,8 @@ Game >> applyEffectOf: aSquare to: aPlayer [
 { #category : 'combats' }
 Game >> areAllies: aPlayer and: anotherPlayer [
 
-	^ ((self mercenariesOf: aPlayer) includes: anotherPlayer)
-		or: [ (self mercenariesOf: anotherPlayer) includes: aPlayer ]
+	^ ((cardTable mercenariesOf: aPlayer) includes: anotherPlayer)
+		or: [ (cardTable mercenariesOf: anotherPlayer) includes: aPlayer ]
 ]
 
 { #category : 'validation' }
@@ -90,7 +89,7 @@ Game >> assertIsInGame: aPlayer [
 { #category : 'combats' }
 Game >> battleRollFor: aPlayer [
 
-	^ (self rollFor: aPlayer) + ((self mercenariesOf: aPlayer)
+	^ (self rollFor: aPlayer) + ((cardTable mercenariesOf: aPlayer)
 		inject: 0
 		into: [ :total :each | total + (self rollFor: each) ])
 ]
@@ -112,10 +111,7 @@ Game >> currentPlayer [
 { #category : 'cards' }
 Game >> deactivate: aCard [
 
-	(activeCards includes: aCard) ifFalse: [
-		Error signal: 'The card is not active' ].
-	activeCards remove: aCard.
-	aCard cancel.
+	cardTable deactivate: aCard.
 ]
 
 { #category : 'cards' }
@@ -152,7 +148,7 @@ Game >> initializeWithBoard: aBoard turnOrder: aTurnOrder dice: aDice deck: aDec
 	dice := aDice.
 	deck := aDeck.
 	requiredLaps := laps.
-	activeCards := OrderedCollection new.
+	cardTable := CardTable new.
 	state := GameInProgress new.
 	
 	self dealInitialCards.
@@ -161,9 +157,7 @@ Game >> initializeWithBoard: aBoard turnOrder: aTurnOrder dice: aDice deck: aDec
 { #category : 'cards' }
 Game >> isMercenary: aPlayer [
 
-	^ self players anySatisfy: [ :each |
-		(self mercenariesOf: each) includes: aPlayer
-	]
+	^ cardTable isMercenary: aPlayer among: self players
 ]
 
 { #category : 'accessing' }
@@ -176,15 +170,7 @@ Game >> lapsOf: aPlayer [
 { #category : 'cards' }
 Game >> lastPlayedCard [
 
-	^ lastPlayedCard
-]
-
-{ #category : 'cards' }
-Game >> mercenariesOf: aPlayer [
-
-	^ activeCards inject: OrderedCollection new into: [ :mercenaries :aCard |
-		mercenaries addAll: (aCard mercenariesOf: aPlayer); yourself
-	]
+	^ cardTable lastPlayedCard
 ]
 
 { #category : 'moving players' }
@@ -290,7 +276,7 @@ Game >> player: aPlayer playsCard: aCard on: aTarget [
 
 	aPlayer playCard: aCard.
 	aCard applyTo: self playedBy: aPlayer on: aTarget.
-	lastPlayedCard := aCard playedCard.
+	cardTable rememberPlayed: aCard playedCard.
 ]
 
 { #category : 'accessing' }
@@ -303,14 +289,6 @@ Game >> positionOf: aPlayer [
 
 	self assertIsInGame: aPlayer.
 	^ board indexOfPlayer: aPlayer
-]
-
-{ #category : 'cards' }
-Game >> protectorsOf: aPlayer [
-
-	^ activeCards inject: OrderedCollection new into: [ :protectors :aCard |
-		protectors addAll: (aCard protectorsOf: aPlayer); yourself
-	]
 ]
 
 { #category : 'ranking' }
@@ -370,9 +348,7 @@ Game >> resolveLandingOf: aPlayer [
 { #category : 'rolling' }
 Game >> rollFor: aPlayer [
 
-	^ dice roll + (activeCards
-		inject: 0
-		into: [ :total :aCard | total + (aCard rollBonusFor: aPlayer) ])
+	^ dice roll + (cardTable rollBonusFor: aPlayer)
 ]
 
 { #category : 'moving players' }
