@@ -14,3 +14,9 @@ SquareState >> apply: aSquare to: aPlayer in: aGame [
 
 	self subclassResponsibility
 ]
+
+{ #category : 'states' }
+SquareState >> reversed [
+
+	self subclassResponsibility
+]

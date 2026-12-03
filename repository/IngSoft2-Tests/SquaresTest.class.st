@@ -770,33 +770,6 @@ SquaresTest >> testRemovePlayerFromSquare [
 ]
 
 { #category : 'tests - square states' }
-SquaresTest >> testRestoredSquareAppliesItsNormalEffectAgain [
-
-	| game board player turnOrder blackHole |
-
-	blackHole := BlackHoleSquare new.
-	board := Board withSquares: { Square new. Square new. Square new. Square new. blackHole. Square new. Square new. Square new. Square new. Square new }.
-
-	player := Player named: 'P1'.
-
-	turnOrder := TurnOrder withPlayers: { player }.
-
-	game := Game 
-		withBoard: board 
-		turnOrder: turnOrder 
-		dice: (MockedDie withSides: 2) 
-		requiredLaps: 5.
-
-	blackHole reverse.
-	blackHole restore.
-
-	board place: player at: 5.
-	game resolveLandingOf: player.
-
-	self assert: (board indexOfPlayer: player) equals: 1.
-]
-
-{ #category : 'tests - square states' }
 SquaresTest >> testReversedSquareAppliesItsReversedEffect [
 
 	| game board player turnOrder blackHole |
@@ -823,6 +796,33 @@ SquaresTest >> testReversedSquareAppliesItsReversedEffect [
 ]
 
 { #category : 'tests - square states' }
+SquaresTest >> testReversingASquareTwiceAppliesItsNormalEffectAgain [
+
+	| game board player turnOrder blackHole |
+
+	blackHole := BlackHoleSquare new.
+	board := Board withSquares: { Square new. Square new. Square new. Square new. blackHole. Square new. Square new. Square new. Square new. Square new }.
+
+	player := Player named: 'P1'.
+
+	turnOrder := TurnOrder withPlayers: { player }.
+
+	game := Game 
+		withBoard: board 
+		turnOrder: turnOrder 
+		dice: (MockedDie withSides: 2) 
+		requiredLaps: 5.
+
+	blackHole reverse.
+	blackHole reverse.
+
+	board place: player at: 5.
+	game resolveLandingOf: player.
+
+	self assert: (board indexOfPlayer: player) equals: 1.
+]
+
+{ #category : 'tests - square states' }
 SquaresTest >> testReversingAWormHoleReversesBothEnds [
 
 	| wormHoleY wormHoleZ |
@@ -836,7 +836,7 @@ SquaresTest >> testReversingAWormHoleReversesBothEnds [
 	self assert: wormHoleY state class equals: ReversedSquareState.
 	self assert: wormHoleZ state class equals: ReversedSquareState.
 
-	wormHoleZ restore.
+	wormHoleZ reverse.
 
 	self assert: wormHoleY state class equals: NormalSquareState.
 	self assert: wormHoleZ state class equals: NormalSquareState.

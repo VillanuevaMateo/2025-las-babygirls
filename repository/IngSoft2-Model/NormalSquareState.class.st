@@ -14,3 +14,9 @@ NormalSquareState >> apply: aSquare to: aPlayer in: aGame [
 
 	aSquare applyEffectTo: aPlayer in: aGame
 ]
+
+{ #category : 'states' }
+NormalSquareState >> reversed [
+
+	^ ReversedSquareState new
+]

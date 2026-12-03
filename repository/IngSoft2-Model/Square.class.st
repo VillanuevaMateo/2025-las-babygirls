@@ -81,13 +81,9 @@ Square >> resolveEffectFor: aPlayer in: aGame [
 ]
 
 { #category : 'states' }
-Square >> restore [
-	self changeStateTo: NormalSquareState new
-]
-
-{ #category : 'states' }
 Square >> reverse [
-	self changeStateTo: ReversedSquareState new
+	"invierte el estado actual: normal pasa a invertido y viceversa"
+	self changeStateTo: state reversed
 ]
 
 { #category : 'accessing' }

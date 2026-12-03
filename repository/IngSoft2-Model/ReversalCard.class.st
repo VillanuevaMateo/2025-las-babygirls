@@ -25,5 +25,5 @@ ReversalCard >> applyTo: aGame playedBy: aPlayer on: aSquare [
 { #category : 'behavior' }
 ReversalCard >> cancel [
 
-	square restore.
+	square reverse.
 ]
