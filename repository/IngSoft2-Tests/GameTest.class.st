@@ -174,6 +174,55 @@ GameTest >> testGameHasWinnerWhenPlayerReachesLastSquare [
 	self assert: game winner equals: player.
 ]
 
+{ #category : 'tests - game states' }
+GameTest >> testGameInProgressHasNoWinner [
+	| board player game turnOrder die |
+	
+	board := Board withAmountOfSquares: 5.
+	player := Player named: 'Player 1'.
+	
+	board place: player at: 1.
+	
+	turnOrder := TurnOrder withPlayers: { player }.
+	die := MockedDie withSides: 2.
+	
+	game := Game 
+		withBoard: board 
+		turnOrder: turnOrder 
+		dice: die
+		requiredLaps: 1.
+
+	self
+		should: [ game winner ]
+		raise: Error
+		withMessageText: 'The game has no winner yet'.
+]
+
+{ #category : 'tests - game states' }
+GameTest >> testGameIsFinishedWhenAPlayerWins [
+	| board player game turnOrder die |
+	
+	board := Board withAmountOfSquares: 5.
+	player := Player named: 'Player 1'.
+	
+	board place: player at: 1.
+	
+	turnOrder := TurnOrder withPlayers: { player }.
+	die := MockedDie withSides: 5.
+	
+	game := Game 
+		withBoard: board 
+		turnOrder: turnOrder 
+		dice: die
+		requiredLaps: 1.
+
+	game playTurn.
+
+	self assert: game state class equals: GameFinished.
+	self assert: game hasWinner.
+	self assert: game winner equals: player.
+]
+
 { #category : 'tests - laps' }
 GameTest >> testGameKnowsTheLapOfEachPlayer [
 
@@ -325,6 +374,28 @@ GameTest >> testGamePlayTurnMovesNextPlayer [
 	
 	self assert: player2 currentSquare equals: (aBoard squareAt: 6).
 	
+]
+
+{ #category : 'tests - game states' }
+GameTest >> testGameStartsInProgress [
+	| board player game turnOrder die |
+	
+	board := Board withAmountOfSquares: 5.
+	player := Player named: 'Player 1'.
+	
+	board place: player at: 1.
+	
+	turnOrder := TurnOrder withPlayers: { player }.
+	die := MockedDie withSides: 2.
+	
+	game := Game 
+		withBoard: board 
+		turnOrder: turnOrder 
+		dice: die
+		requiredLaps: 1.
+
+	self assert: game state class equals: GameInProgress.
+	self deny: game hasWinner.
 ]
 
 { #category : 'tests - moving players' }

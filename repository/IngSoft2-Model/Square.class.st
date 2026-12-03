@@ -5,7 +5,8 @@ Class {
 	#name : 'Square',
 	#superclass : 'Object',
 	#instVars : [
-		'players'
+		'players',
+		'state'
 	],
 	#category : 'IngSoft2-Model-Board',
 	#package : 'IngSoft2-Model',
@@ -34,6 +35,11 @@ Square >> applyReversedEffectTo: aPlayer in: aGame [
 	^ self applyEffectTo: aPlayer in: aGame
 ]
 
+{ #category : 'states' }
+Square >> changeStateTo: aState [
+	state := aState
+]
+
 { #category : 'testing' }
 Square >> hasEffect [
 	^ false
@@ -51,11 +57,7 @@ Square >> initialize [
 	super initialize.
 	
 	players := OrderedCollection new.
-]
-
-{ #category : 'testing' }
-Square >> isLinkedTo: aSquare [
-	^ false
+	state := NormalSquareState new.
 ]
 
 { #category : 'getter' }
@@ -71,4 +73,24 @@ Square >> removePlayer: aPlayer [
 		
 
 	players remove: aPlayer.
+]
+
+{ #category : 'behavior' }
+Square >> resolveEffectFor: aPlayer in: aGame [
+	state apply: self to: aPlayer in: aGame
+]
+
+{ #category : 'states' }
+Square >> restore [
+	self changeStateTo: NormalSquareState new
+]
+
+{ #category : 'states' }
+Square >> reverse [
+	self changeStateTo: ReversedSquareState new
+]
+
+{ #category : 'accessing' }
+Square >> state [
+	^ state
 ]

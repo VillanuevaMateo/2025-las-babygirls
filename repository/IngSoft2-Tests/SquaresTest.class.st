@@ -769,6 +769,85 @@ SquaresTest >> testRemovePlayerFromSquare [
 	self deny: (aSquare hasPlayer: aPlayer).
 ]
 
+{ #category : 'tests - square states' }
+SquaresTest >> testRestoredSquareAppliesItsNormalEffectAgain [
+
+	| game board player turnOrder blackHole |
+
+	blackHole := BlackHoleSquare new.
+	board := Board withSquares: { Square new. Square new. Square new. Square new. blackHole. Square new. Square new. Square new. Square new. Square new }.
+
+	player := Player named: 'P1'.
+
+	turnOrder := TurnOrder withPlayers: { player }.
+
+	game := Game 
+		withBoard: board 
+		turnOrder: turnOrder 
+		dice: (MockedDie withSides: 2) 
+		requiredLaps: 5.
+
+	blackHole reverse.
+	blackHole restore.
+
+	board place: player at: 5.
+	game resolveLandingOf: player.
+
+	self assert: (board indexOfPlayer: player) equals: 1.
+]
+
+{ #category : 'tests - square states' }
+SquaresTest >> testReversedSquareAppliesItsReversedEffect [
+
+	| game board player turnOrder blackHole |
+
+	blackHole := BlackHoleSquare new.
+	board := Board withSquares: { Square new. Square new. Square new. Square new. blackHole. Square new. Square new. Square new. Square new. Square new }.
+
+	player := Player named: 'P1'.
+
+	turnOrder := TurnOrder withPlayers: { player }.
+
+	game := Game 
+		withBoard: board 
+		turnOrder: turnOrder 
+		dice: (MockedDie withSides: 2) 
+		requiredLaps: 5.
+
+	blackHole reverse.
+
+	board place: player at: 5.
+	game resolveLandingOf: player.
+
+	self assert: (board indexOfPlayer: player) equals: 9.
+]
+
+{ #category : 'tests - square states' }
+SquaresTest >> testReversingAWormHoleReversesBothEnds [
+
+	| wormHoleY wormHoleZ |
+
+	wormHoleY := WormHoleSquare new.
+	wormHoleZ := WormHoleSquare new.
+	wormHoleY pairWith: wormHoleZ.
+
+	wormHoleY reverse.
+
+	self assert: wormHoleY state class equals: ReversedSquareState.
+	self assert: wormHoleZ state class equals: ReversedSquareState.
+
+	wormHoleZ restore.
+
+	self assert: wormHoleY state class equals: NormalSquareState.
+	self assert: wormHoleZ state class equals: NormalSquareState.
+]
+
+{ #category : 'tests - square states' }
+SquaresTest >> testSquareStartsInNormalState [
+
+	self assert: Square new state class equals: NormalSquareState.
+]
+
 { #category : 'tests -special squares - wormHole' }
 SquaresTest >> testWormHoleEndsCanBeConfigured [
 

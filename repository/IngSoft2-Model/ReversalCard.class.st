@@ -18,11 +18,12 @@ Class {
 ReversalCard >> applyTo: aGame playedBy: aPlayer on: aSquare [
 
 	square := aSquare.
+	square reverse.
 	super applyTo: aGame playedBy: aPlayer on: aSquare.
 ]
 
-{ #category : 'testing' }
-ReversalCard >> reverses: aSquare [
+{ #category : 'behavior' }
+ReversalCard >> cancel [
 
-	^ aSquare = square or: [ square isLinkedTo: aSquare ]
+	square restore.
 ]

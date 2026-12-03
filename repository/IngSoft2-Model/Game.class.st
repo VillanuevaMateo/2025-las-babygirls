@@ -12,7 +12,7 @@ Class {
 		'activeCards',
 		'lastPlayedCard',
 		'lastLandedSquare',
-		'winner',
+		'state',
 		'requiredLaps'
 	],
 	#category : 'IngSoft2-Model-Game',
@@ -70,9 +70,7 @@ Game >> applyCombatLossTo: aPlayer [
 { #category : 'cards' }
 Game >> applyEffectOf: aSquare to: aPlayer [
 
-	(self isReversed: aSquare)
-		ifTrue: [ aSquare applyReversedEffectTo: aPlayer in: self ]
-		ifFalse: [ aSquare applyEffectTo: aPlayer in: self ]
+	aSquare resolveEffectFor: aPlayer in: self
 ]
 
 { #category : 'combats' }
@@ -101,7 +99,7 @@ Game >> battleRollFor: aPlayer [
 Game >> checkWinner: aPlayer [
 
 	aPlayer laps >= requiredLaps ifTrue: [
-		winner := aPlayer
+		state := GameFinished withWinner: aPlayer
 	]
 ]
 
@@ -117,6 +115,7 @@ Game >> deactivate: aCard [
 	(activeCards includes: aCard) ifFalse: [
 		Error signal: 'The card is not active' ].
 	activeCards remove: aCard.
+	aCard cancel.
 ]
 
 { #category : 'cards' }
@@ -142,7 +141,7 @@ Game >> giveCardTo: aPlayer [
 { #category : 'accessing' }
 Game >> hasWinner [
 
-	^ winner notNil
+	^ state hasWinner
 ]
 
 { #category : 'initialization' }
@@ -154,6 +153,7 @@ Game >> initializeWithBoard: aBoard turnOrder: aTurnOrder dice: aDice deck: aDec
 	deck := aDeck.
 	requiredLaps := laps.
 	activeCards := OrderedCollection new.
+	state := GameInProgress new.
 	
 	self dealInitialCards.
 ]
@@ -164,12 +164,6 @@ Game >> isMercenary: aPlayer [
 	^ self players anySatisfy: [ :each |
 		(self mercenariesOf: each) includes: aPlayer
 	]
-]
-
-{ #category : 'cards' }
-Game >> isReversed: aSquare [
-
-	^ activeCards anySatisfy: [ :aCard | aCard reverses: aSquare ]
 ]
 
 { #category : 'accessing' }
@@ -256,37 +250,9 @@ Game >> place: aPlayer atSquare: aSquare [
 ]
 
 { #category : 'play turn' }
-Game >> playTurn [
+Game >> playNextTurnWith: anAction [
 
 	| currentPlayer |
-	
-	winner ifNotNil: [ ^ self ].
-
-	currentPlayer := turnOrder next.
-
-	currentPlayer hasTurnsToSkip ifTrue: [
-		currentPlayer skipTurn.
-		^ self
-	].
-	
-	self performMoveFor: currentPlayer.
-
-	self checkWinner: currentPlayer.
-]
-
-{ #category : 'play turn' }
-Game >> playTurnFor: aPlayer using: aDie [
-
-	self movePlayer: aPlayer by: aDie roll.
-]
-
-{ #category : 'play turn' }
-Game >> playTurnWith: anAction [
-
-	| currentPlayer |
-	
-	self hasWinner ifTrue: [ ^ self ].
-
 
 	currentPlayer := turnOrder next.
 
@@ -298,6 +264,24 @@ Game >> playTurnWith: anAction [
 	anAction executeFor: currentPlayer in: self.
 
 	self checkWinner: currentPlayer.
+]
+
+{ #category : 'play turn' }
+Game >> playTurn [
+
+	self playTurnWith: MoveAction new.
+]
+
+{ #category : 'play turn' }
+Game >> playTurnFor: aPlayer using: aDie [
+
+	self movePlayer: aPlayer by: aDie roll.
+]
+
+{ #category : 'play turn' }
+Game >> playTurnWith: anAction [
+
+	state playTurnWith: anAction in: self.
 ]
 
 { #category : 'ranking' }
@@ -418,6 +402,12 @@ Game >> sendToStart: aPlayer [
 	board place: aPlayer at: 1
 ]
 
+{ #category : 'accessing' }
+Game >> state [
+
+	^ state
+]
+
 { #category : 'calculate parsecs' }
 Game >> stepsForParsecs: parsecs [
 	^ board stepsForParsecs: parsecs
@@ -426,5 +416,5 @@ Game >> stepsForParsecs: parsecs [
 { #category : 'accessing' }
 Game >> winner [
 
-	^ winner
+	^ state winner
 ]

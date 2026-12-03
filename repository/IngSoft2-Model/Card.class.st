@@ -26,6 +26,12 @@ Card >> canBePlayedBy: aPlayer in: aGame [
 	self subclassResponsibility.
 ]
 
+{ #category : 'behavior' }
+Card >> cancel [
+
+	^ self
+]
+
 { #category : 'accessing' }
 Card >> mercenariesOf: aPlayer [
 
@@ -42,12 +48,6 @@ Card >> playedCard [
 Card >> protectorsOf: aPlayer [
 
 	^ #()
-]
-
-{ #category : 'testing' }
-Card >> reverses: aSquare [
-
-	^ false
 ]
 
 { #category : 'behavior' }

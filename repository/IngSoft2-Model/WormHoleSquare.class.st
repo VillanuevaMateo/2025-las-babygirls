@@ -23,14 +23,16 @@ WormHoleSquare >> applyReversedEffectTo: aPlayer in: aGame [
 	aGame movePlayer: aPlayer throughReversedWormHoleFrom: self to: pairedSquare
 ]
 
-{ #category : 'testing' }
-WormHoleSquare >> hasEffect [
-	^ true
+{ #category : 'states' }
+WormHoleSquare >> changeStateTo: aState [
+	"los dos extremos del agujero cambian juntos"
+	state := aState.
+	pairedSquare ifNotNil: [ pairedSquare setState: aState ]
 ]
 
 { #category : 'testing' }
-WormHoleSquare >> isLinkedTo: aSquare [
-	^ pairedSquare = aSquare
+WormHoleSquare >> hasEffect [
+	^ true
 ]
 
 { #category : 'setting holes' }
@@ -47,4 +49,9 @@ WormHoleSquare >> pairedSquare [
 { #category : 'setting holes' }
 WormHoleSquare >> setPair: aWormHole [
 	pairedSquare := aWormHole.
+]
+
+{ #category : 'states' }
+WormHoleSquare >> setState: aState [
+	state := aState
 ]
