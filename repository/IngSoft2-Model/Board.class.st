@@ -119,6 +119,12 @@ Board >> place: aPlayer atSquare: aSquare [
 ]
 
 { #category : 'accessing' }
+Board >> playersWith: aPlayer [
+
+	^ (squares detect: [ :each | each hasPlayer: aPlayer ]) players
+]
+
+{ #category : 'accessing' }
 Board >> size [
 
 	^ squares size

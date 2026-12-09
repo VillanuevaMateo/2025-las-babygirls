@@ -44,6 +44,40 @@ CombatTest >> testCombatSendsLowestRollToStart [
 	self assert: p3 shields equals: 3.
 ]
 
+{ #category : 'tests - combat object' }
+CombatTest >> testCombatSendsTheLowestRollToTheStart [
+	| game board player1 player2 turnOrder die combat |
+
+	die := MockedSequencedDie withSequence: #(5 2).
+	board := Board withAmountOfSquares: 5.
+
+	player1 := Player named: 'P1'.
+	player2 := Player named: 'P2'.
+
+	turnOrder := TurnOrder withPlayers: { player1. player2 }.
+
+	game := Game 
+		withBoard: board 
+		turnOrder: turnOrder 
+		dice: die 
+		requiredLaps: 5.
+
+	board place: player1 at: 3.
+	board place: player2 at: 3.
+
+	combat := Combat
+		of: player1
+		against: (board playersWith: player1)
+		in: game
+		using: CardTable new.
+	combat resolve.
+
+	self assert: (board indexOfPlayer: player1) equals: 3.
+	self assert: player1 shields equals: 3.
+	self assert: (board indexOfPlayer: player2) equals: 1.
+	self assert: player2 shields equals: 2.
+]
+
 { #category : 'tests - combat' }
 CombatTest >> testCombatTieAllLowestLose [
 
@@ -80,6 +114,38 @@ CombatTest >> testCombatTieAllLowestLose [
 
 	self assert: (board indexOfPlayer: p1) equals: 1.
 	self assert: (board indexOfPlayer: p2) equals: 1.
+]
+
+{ #category : 'tests - combat object' }
+CombatTest >> testCombatWithASinglePlayerDoesNotBattle [
+	| game board player1 player2 turnOrder die combat |
+
+	die := MockedSequencedDie withSequence: #(5 2).
+	board := Board withAmountOfSquares: 5.
+
+	player1 := Player named: 'P1'.
+	player2 := Player named: 'P2'.
+
+	turnOrder := TurnOrder withPlayers: { player1. player2 }.
+
+	game := Game 
+		withBoard: board 
+		turnOrder: turnOrder 
+		dice: die 
+		requiredLaps: 5.
+
+	board place: player1 at: 3.
+	board place: player2 at: 4.
+
+	combat := Combat
+		of: player1
+		against: (board playersWith: player1)
+		in: game
+		using: CardTable new.
+	combat resolve.
+
+	self assert: (board indexOfPlayer: player1) equals: 3.
+	self assert: player1 shields equals: 3.
 ]
 
 { #category : 'tests - combat' }

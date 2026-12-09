@@ -43,40 +43,10 @@ Game >> activeCards [
 	^ cardTable activeCards
 ]
 
-{ #category : 'combats' }
-Game >> applyCombatLossTo: aPlayer [
-
-	| protector |
-
-	"pierde el escudo la primera protectora que no este penalizada"
-	protector := (cardTable protectorsOf: aPlayer)
-		detect: [ :each | each shields > 0 ]
-		ifNone: [ nil ].
-
-	protector
-		ifNil: [ aPlayer loseShield ]
-		ifNotNil: [
-			protector loseShield.
-			protector shields = 0 ifTrue: [ self sendToStart: protector ] ].
-
-	board place: aPlayer at: 1.
-
-	(cardTable mercenariesOf: aPlayer) do: [ :each |
-		each loseShield
-	].
-]
-
 { #category : 'cards' }
 Game >> applyEffectOf: aSquare to: aPlayer [
 
 	aSquare resolveEffectFor: aPlayer in: self
-]
-
-{ #category : 'combats' }
-Game >> areAllies: aPlayer and: anotherPlayer [
-
-	^ ((cardTable mercenariesOf: aPlayer) includes: anotherPlayer)
-		or: [ (cardTable mercenariesOf: anotherPlayer) includes: aPlayer ]
 ]
 
 { #category : 'validation' }
@@ -84,14 +54,6 @@ Game >> assertIsInGame: aPlayer [
 
 	(self players includes: aPlayer) ifFalse: [
 		Error signal: 'The player is not in the game' ]
-]
-
-{ #category : 'combats' }
-Game >> battleRollFor: aPlayer [
-
-	^ (self rollFor: aPlayer) + ((cardTable mercenariesOf: aPlayer)
-		inject: 0
-		into: [ :total :each | total + (self rollFor: each) ])
 ]
 
 { #category : 'accessing' }
@@ -315,28 +277,11 @@ Game >> repeatLastEffectOn: aPlayer [
 { #category : 'combats' }
 Game >> resolveCombatFor: aPlayer [
 
-	| playersHere rolls minRoll losers |
-
-	"una nave no batalla con sus aliadas (sus mercenarias o de quien es mercenaria)"
-	playersHere := aPlayer currentSquare players reject: [ :each |
-		each ~= aPlayer and: [ self areAllies: aPlayer and: each ]
-	].
-
-	playersHere size <= 1 ifTrue: [ ^ self ].
-
-	rolls := playersHere collect: [ :each |
-		each -> (self battleRollFor: each)
-	].
-
-	minRoll := (rolls collect: [ :assoc | assoc value ]) min.
-
-	losers := rolls select: [ :assoc |
-		assoc value = minRoll
-	].
-
-	losers do: [ :assoc |
-		self applyCombatLossTo: assoc key
-	].
+	(Combat
+		of: aPlayer
+		against: (board playersWith: aPlayer)
+		in: self
+		using: cardTable) resolve
 ]
 
 { #category : 'moving players' }

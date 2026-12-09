@@ -29,6 +29,23 @@ BoardTest >> testBoardKnowsItsSize [
 	self assert: (aBoard size) equals: 7.
 ]
 
+{ #category : 'tests' }
+BoardTest >> testBoardKnowsThePlayersThatShareASquareWithAPlayer [
+
+	| aBoard player1 player2 player3 |
+
+	aBoard := Board withAmountOfSquares: 5.
+	player1 := Player named: 'Player 1'.
+	player2 := Player named: 'Player 2'.
+	player3 := Player named: 'Player 3'.
+
+	aBoard place: player1 at: 3.
+	aBoard place: player2 at: 3.
+	aBoard place: player3 at: 4.
+
+	self assert: (aBoard playersWith: player1) asArray equals: { player1. player2 }.
+]
+
 { #category : 'tests - parsecs' }
 BoardTest >> testBoardLengthCanBeExpressedInLightYears [
 
